@@ -184,7 +184,15 @@ void BSSceneGraph::SetCameraFOV(float degrees, bool force, NiCamera* overrideCam
         target->m_fLODAdjust = degrees / defaultFov;
 }
 
-void BSSceneGraph::UpdateCameraFOV() { SetCameraFOV(cameraFov, true, nullptr, false); }
+void BSSceneGraph::UpdateCameraFOV()
+{
+#if defined(_M_IX86)
+    // 00C52520 resets the camera port to [0,1,1,0] before the FOV call.
+    static_assert(offsetof(NiCamera, m_kPort) == 0x100);
+    GetCamera()->m_kPort = FnvStartup::WorldViewport;
+#endif
+    SetCameraFOV(cameraFov, true, nullptr, false);
+}
 
 void BSSceneGraph::SetViewDistanceBasedOnFrameRate(float seconds)
 {

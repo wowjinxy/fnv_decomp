@@ -165,6 +165,7 @@ from x86_error_shader import error_shader
 from x86_presented_targets import presented_targets
 from x86_vertex_upload import vertex_upload
 from x86_precache import precache
+from x86_recreate import recreate_device
 from x86_world_callers import world_callers
 from x86_world_transform import world_transform
 from x86_scene_basis import scene_basis
@@ -2292,6 +2293,7 @@ def port_source(source, relative, arch='x64'):
         result = world_transform(result, relative)
         result = vertex_upload(result, relative)
         result = precache(result, relative)
+        result = recreate_device(result, relative)
     return result
 
 

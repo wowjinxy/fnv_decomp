@@ -14,7 +14,12 @@ NiRenderTargetGroup* CreateDefaultRenderTargetGroup(const NativeRenderDevice&, I
 }
 
 namespace {
+#if defined(_M_IX86)
+const NiRTTI onscreenType("NiDX9OnscreenBufferData", &NiDX92DBufferData::ms_RTTI);
+const NiRTTI implicitColorType("NiDX9ImplicitBufferData", &onscreenType);
+#else
 const NiRTTI implicitColorType("NiDX9ImplicitBufferData", &NiDX92DBufferData::ms_RTTI);
+#endif
 const NiRTTI depthType("NiDX9DepthStencilBufferData", &NiDX92DBufferData::ms_RTTI);
 const NiRTTI implicitDepthType("NiDX9ImplicitDepthStencilBufferData", &depthType);
 

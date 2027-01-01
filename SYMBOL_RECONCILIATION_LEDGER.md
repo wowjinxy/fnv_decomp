@@ -19463,3 +19463,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   does not link. Next: E736B0 lost-device restoration and the real
   packet callbacks left in the console object.
   Link log SHA256: bc25bd085c5b6e8333d928c47d3c32c51a0c7376ee1206e2e405cfdffbf5a5ed.
+
+### 2027-01-01: Win32 frame resize and presentation rollback (vap396)
+
+- Route 004DC360 from the frame loop through NiDX9Renderer::Recreate
+  (E73EB0). Use the primary color's on-screen data, preserving all
+  56 presentation bytes before the first attempt. Return 2/1/0 on
+  requested size / original parameters / failure. The window adjustment
+  is conditional; the shader, accumulator, FOV and menu rebuild is not.
+  Preserve the distinct renderer receiver, both request slots and the
+  C52520 camera viewport reset. No new request source was assumed.
+- Rebuilt 577/604/911/1322/2640. Strict 3,020-object Win32 105,676 ->
+  105,652 unresolved (-24), 131,724 -> 131,698 mentions, zero duplicates,
+  no new or increased names. Six-step startup 255 -> 259 (5,320
+  sections): removed FrameUpdate::RecreateRenderDevice, exposed the
+  existing RestoreLostDevice and four B578A0 dependencies (S_B ctor,
+  011F91AC, 011F91E0, ClearAllCachedStates). Not yet a working reset.
+- Fresh generated sources match; /Od and /O2 recording tests cover all
+  three results, mutated parameters, missing requests, ownership,
+  camera and window adjustment. Frame, upload, shader and presented
+  target tests passed. CRT 10,926/6,925/4,001 and 212 descriptors checked.
+  Gamebryo 16 remains 0/0; no library member changes, shader, 8, 8+16
+  unchanged at 3,247/5,006/4,865 unresolved, zero duplicates. No live
+  device or game startup claimed. Next: resolve B578A0 against the
+  shader manager, then E736B0 device restoration.
+  Link log SHA256: 139b64094707ce89e9f932411a8d5a234bac3edeccc427fcc72e487e453dbfe2.

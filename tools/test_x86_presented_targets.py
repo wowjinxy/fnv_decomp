@@ -38,7 +38,7 @@ def fixture():
         '#include "fnv_dx9_pixel_format.h"\n#include <utility>',
         method((ROOT / 'tools/x64/fnv_native_nipixelformat.inl').read_text(), 'NiPixelFormat::NiPixelFormat()'),
         ni[ni.index('Ni2DBuffer::RendererData::RendererData()'):ni.index('const NiRTTI* Ni2DBuffer::GetRTTI()')],
-        dx[dx.index('namespace {\nconst NiRTTI implicitColorType'):dx.index('template<class Buffer>')] + '}',
+        dx[dx.index('namespace {\n#if defined(_M_IX86)\nconst NiRTTI onscreenType'):dx.index('template<class Buffer>')] + '}',
         dx[dx.index('const NiRTTI NiDX92DBufferData::ms_RTTI'):dx.index('NiDX9ImplicitBufferData* NiDX9ImplicitBufferData::Create(')],
         BINDINGS,
         method(lifecycle, 'void NiDX9Renderer::DropPresentedTargets()'),
