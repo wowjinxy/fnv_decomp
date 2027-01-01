@@ -5,6 +5,20 @@
 #include "fnv_win32_d3d9_loader.h"
 #include "fnv_win32_registered_shaders.h"
 #include "fnv_win32_geometry_manager.h"
+#include "fnv_win32_light_manager.h"
+static_assert(offsetof(NiDX9Renderer, pRenderState) == 0x8b8);
+static_assert(offsetof(NiDX9Renderer, pLightManager) == 0x8c8);
+
+bool NiDX9Renderer::CreateLightManager()
+{
+    pLightManager = NiDX9LightManager::Create(pRenderState, pD3DDevice);
+    return pLightManager != nullptr;
+}
+
+void NiDX9Renderer::PurgeEffect(NiDynamicEffect* effect)
+{
+    pLightManager->PurgeEffect(effect);
+}
 extern "C" void __cdecl RunRegistryHandlers() throw();
 void __cdecl NiD3DPass_SetMaxTextureBlendStages(int);
 void __cdecl NiD3DPass_SetMaxSimultaneousTextures(int);
@@ -122,6 +136,20 @@ IDirect3DDevice9* ActiveProgramDevice() noexcept
 }
 
 void _NiFree_00aa10f0(void*);
+#if defined(_M_IX86)
+void NiDX9LightManager::SetState(unsigned id, unsigned value)
+{
+    // Only the native renderer publishes this binding. Never index a
+    // DX9RenderState as a retail virtual table (or vice versa).
+    auto* renderer = FnvStartup::shaderServiceRenderer;
+    if (renderer && renderer->pRenderState == state) {
+        renderer->pRenderState->SetLightState(static_cast<D3DRENDERSTATETYPE>(id), value);
+        return;
+    }
+    using Setter = void(__thiscall*)(void*, unsigned, unsigned, unsigned, unsigned);
+    (*reinterpret_cast<Setter**>(state))[26](state, id, value, 0, 0);
+}
+#endif
 void FnvStartup::FreeLegacyShaderCode(void* code) noexcept
 {
     if (code)
@@ -277,6 +305,11 @@ NiDX9Renderer::~NiDX9Renderer()
     m_nativeDevice->programFactory.reset();
     pRenderState = nullptr;
     m_nativeDevice->renderState.reset();
+#if defined(_M_IX86)
+    // E75F47. The render-state object has already gone away.
+    delete pLightManager;
+    pLightManager = nullptr;
+#endif
     m_nativeDevice->textureDefaults.reset();
     pDefaultRenderTargetGroup->DecRefCount();
     pD3DDevice->Release();

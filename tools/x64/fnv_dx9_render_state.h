@@ -157,6 +157,20 @@ public:
         return hr;
     }
 
+#if defined(_M_IX86)
+    // E88780 with save=lock=false. The fixed-function light manager's
+    // cache advances even on a failed device submission.
+    void SetLightState(D3DRENDERSTATETYPE id, DWORD value) noexcept
+    {
+        auto& slot = m_render[id];
+        if (slot.locked || (slot.known && slot.current == value))
+            return;
+        m_device.SetRenderState(id, value);
+        slot.current = value;
+        slot.known = true;
+    }
+#endif
+
     // 0x00e887d0: this paired operation ignores the generic save/lock flags.
     // The PC cache records both requested values, even when the device fails.
     void SetBlend(DWORD source, DWORD destination) noexcept

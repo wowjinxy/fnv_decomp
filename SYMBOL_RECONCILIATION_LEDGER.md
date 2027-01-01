@@ -19137,3 +19137,35 @@ the topic-info, topic and quest field reads on DialogueItem.
   No game executable yet. Next: E8BAE0 light manager, E8B170 render
   modes and E8B630 teardown; distinguish native state from PC vtable.
   Link log SHA256: d3c7e6c00ce95f8cdaffb761ac893e41f59c0b7bb9ca8d8a2ef782c015b6180c.
+
+### 2027-01-01: Win32 renderer light manager (vap384)
+
+* E73597 / E8BAE0: create the 0x23c manager at renderer +8c8 with
+  a 37-bucket map, active list, borrowed render state and retained
+  device. Legacy state slot 26 is separate from the native state cache.
+  E8B170/E8BB70: initialize and apply packed material and lighting modes.
+  The PC cache records even failed light-state submissions (E88780).
+* E8B1F0/E8B250/E8B4B0/E8B740: 4096-bit rotating index scan, per-light
+  revision and 0x74-byte cache, ambient accumulation and eight-light
+  cap. Range 5F7FFFFF is the float result of FC7580, not a retail data
+  import. As on PC, a zero revision compares equal on first creation.
+* E8B560 retains entries. Renderer slot 62/E71CC0 checks light RTTI;
+  E8BD40 releases the slot, but a map-only entry is not deleted.
+  E8BE20 device reset retains slot bits. E8B630 destroys the map
+  contents and active links without calling the retired render state.
+  Verified the compiled renderer slot, both shader callers, legacy
+  creation and reset, no external imports of retired local methods.
+* All 12 units compiled. Win32 /Od and /O2 with the game allocator,
+  pointer pool and a recording device: index wrap/exhaustion, packed
+  modes, colors, spot/point/directional conversion, revision reuse,
+  stale/faint lights, RTTI purge, reset and teardown. Regressions:
+  light types, shader system, VB sets and geometry groups. No draw test.
+* Strict 3,020-object link vs vap383: 105,970 -> 105,928 unresolved
+  (-42), 132,979 -> 132,929 mentions (-50), zero additions/increases,
+  zero duplicates. Startup 264 -> 263 (only CreateLightManager).
+  CRT 10,926/6,925/4,001 and 209 RTTI checks passed. Gamebryo 15
+  standalone 0/0. No changed modular members: BSShader 3,269,
+  Bethesda 8 5,028 and 8+15 4,919, unchanged sets, zero duplicates.
+  Full game still does not link. Next: E909E0 error shader constructor,
+  E90A50 slot 19 initialization and E6E6E0 renderer ownership.
+  Link log SHA256: 2cd4edd811bcfe4e49d5b7afa4d90e7b5ca66a0b6f3d97859594872ddf2d43f0.

@@ -3,10 +3,10 @@
 
 // E94AB0 / E957B0: all three sets of buckets use raw Gamebryo storage.
 // Only the entries use NiTPointerAllocator; the values have separate owners.
-template<class V>
-static void initializeGeometryMap(NiTMapBase<NiTPointerAllocator<unsigned>, unsigned, V>& map, unsigned n)
+template<class K, class V>
+static void initializeGeometryMap(NiTMapBase<NiTPointerAllocator<unsigned>, K, V>& map, unsigned n)
 {
-    using Item = NiTMapItem<unsigned, V>;
+    using Item = NiTMapItem<K, V>;
     map.m_uiHashSize = n;
     map.m_kItemCount.m_uiCount = 0;
     map.m_ppkHashTable = static_cast<Item**>(_NiMalloc_00aa1070(n * sizeof(Item*)));
