@@ -123,6 +123,13 @@ bool NiDX9VertexBufferManager::UnlockVB(IDirect3DVertexBuffer9* buffer)
     state.upload.unlock();
     return SUCCEEDED(buffer->Unlock());
 }
+
+// E8BF90 reads the counter advanced by E8BF80, not a shader name.
+unsigned NiDX9VertexBufferManager::GetFrameID() const
+{
+    const std::lock_guard<std::mutex> lock(m_state->mutex);
+    return m_state->frame;
+}
 #endif
 
 NiDX9VertexBufferManager::DynamicSlice NiDX9VertexBufferManager::PackTransformedVB(unsigned count,

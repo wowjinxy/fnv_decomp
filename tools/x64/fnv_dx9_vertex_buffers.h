@@ -47,6 +47,7 @@ public:
 #if defined(_M_IX86)
     char* LockVB(IDirect3DVertexBuffer9*, unsigned offset, unsigned size, unsigned flags);
     bool UnlockVB(IDirect3DVertexBuffer9*);
+    unsigned GetFrameID() const;
 #endif
     void EndFrame();
     void DestroyDefaultBuffers();

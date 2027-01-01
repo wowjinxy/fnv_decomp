@@ -31,13 +31,22 @@ def declaration_fixture():
     return body
 
 
-def run():
-    body = declaration_fixture() + '\n#include "declaration_smoke.inl"\n'
+def run(tree=None):
+    body = '\n'.join([
+        declaration_fixture(),
+        method(source(DATA), 'void __fastcall SetGeometryGroupIndex('),
+        method(source(CONSOLE + 'niconsolevbmanager.cpp'), 'void __stdcall CopyStridedElements('),
+        'namespace BSStageState { unsigned maxBlendStages = 2; }',
+        '#include "fnv_win32_vertex_upload.inl"',
+        '#define FNV_TEST_FIXED_VERTEX',
+        '#include "declaration_smoke.inl"',
+    ])
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='declaration-') as folder:
         work = Path(folder)
-        tree = work / 'sources'
-        prepare_selected_tree(ROOT, tree, [DECL, DATA], 'x86')
+        if tree is None:
+            tree = work / 'sources'
+            prepare_selected_tree(ROOT, tree, [DECL, DATA], 'x86')
         allocator = compile_allocator(cl, env, work, tree)
         (work / 'test.cpp').write_text(body, encoding='latin1')
         images = []

@@ -19412,3 +19412,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   stays 0/0. No module members changed; BSShader/Bethesda 8/8+16 probes
   unchanged at 3,247/5,006/4,865 unresolved, zero duplicates.
   Link log SHA256: 0da45d7f966495fcacd511486b15317925b3038fc5954bc8a7eaefcbc7ba07bd.
+
+### 2027-01-01: Win32 DX9 geometry upload and packet readiness (vap394)
+
+- E8BFA0/E8C120/E8C1E0/E8C820 now run through the native VB manager
+  and geometry group, including partition remaps, fixed-function weights,
+  reserved UV stride, partial channel writes, and the staging copy. Use the
+  E8BF80/90 frame counter rather than a shader entry-point name. Renderer
+  manager pointers now occupy +8BC/+8C0 on Win32.
+- Share E8EEB0 readiness and E8EEE0 release across console packet views.
+  E8F200 keeps the PC lock-failure behavior (unlock + release even on
+  reuse, returning the original address); do not infer ownership from
+  native Upload, which has a different contract.
+- Rebuilt 911/1021/1228/1322/1332. Strict Win32 105,725 -> 105,693
+  unresolved (-32), 131,776 -> 131,742 mentions. No added or increased
+  names, zero duplicates; startup unchanged at 255 (5,311 sections).
+  CRT 10,926/6,925/4,001 and 212 descriptor checks passed. Gamebryo 16
+  stays 0/0. No module members changed; shader, 8, 8+16 probes unchanged
+  at 3,247/5,006/4,865 missing names, zero duplicates.
+  Win32 /Od and /O2: declaration, fixed upload, index upload, error
+  shader and presentation passed. These use recording devices, not a
+  rendered game. E74120 precache still needs a shared queue and owner;
+  E736B0 device restoration is separate. The game does not link.
+  Link log SHA256: 8678f8e6beb6958444055e15ee30c4be8d0b9281050011e2f5e7263270ecbac3.

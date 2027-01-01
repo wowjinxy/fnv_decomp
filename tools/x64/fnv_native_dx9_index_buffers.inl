@@ -83,7 +83,59 @@ IDirect3DIndexBuffer9* NiDX9IndexBufferManager::CreateIndexBuffer(
     return buffer;
 }
 
-// PC 0x00e8f200. Do not release caller-owned storage on failed Lock.
+#if defined(_M_IX86)
+#include "fnv_win32_renderer_diagnostics.h"
+
+// PC E8F200. A replacement does not release the previous buffer. Only a
+// newly created buffer publishes its capacity, before the first Lock.
+IDirect3DIndexBuffer9* NiDX9IndexBufferManager::PackBuffer(const unsigned short* indices,
+    unsigned count, unsigned capacity, IDirect3DIndexBuffer9* previous, unsigned& capacityBytes,
+    unsigned pool, unsigned usage)
+{
+    auto* device = m_state->device;
+    if (!device || !indices)
+        return nullptr;
+    const unsigned bytes = capacity * sizeof(*indices);
+    auto* buffer = previous;
+    if (!FnvStartup::IndexBuffers::Fits(buffer, bytes, usage, static_cast<int>(pool)))
+    {
+        buffer = nullptr;
+        if (FAILED(device->CreateIndexBuffer(bytes, usage, D3DFMT_INDEX16,
+                static_cast<D3DPOOL>(pool), &buffer, nullptr)))
+        {
+            FnvDX9::Diagnostic("NiDX9IndexBufferManager::CreateIndexBuffer FAILED");
+            buffer = nullptr;
+        }
+        if (!buffer)
+        {
+            FnvDX9::Diagnostic("NiDX9IndexBufferManager::PackBuffer> Failed to create index buffer\n");
+            return nullptr;
+        }
+        capacityBytes = bytes;
+    }
+    const unsigned written = count * sizeof(*indices);
+    if (written)
+    {
+        void* data = nullptr;
+        if (SUCCEEDED(buffer->Lock(0, written, &data, 0)))
+        {
+            std::memcpy(data, indices, written);
+            buffer->Unlock();
+        }
+        else
+        {
+            // E8F332..E8F350 does this even for a reused buffer, returning
+            // the original address without taking another reference.
+            FnvDX9::Diagnostic("NiDX9IndexBufferManager::PackBuffer> Failed to lock index buffer\n");
+            buffer->Unlock();
+            buffer->Release();
+        }
+    }
+    return buffer;
+}
+#endif
+
+// Native upload deliberately does not release caller-owned storage on failed Lock.
 IDirect3DIndexBuffer9* NiDX9IndexBufferManager::Upload(const unsigned short* indices, unsigned count,
     IDirect3DIndexBuffer9* buffer, unsigned capacity, DWORD usage, int pool, unsigned& capacityBytes)
 {

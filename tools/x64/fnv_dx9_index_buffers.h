@@ -20,6 +20,13 @@ public:
                                             _D3DINDEXBUFFER_DESC* desc = nullptr);
     IDirect3DIndexBuffer9* Upload(const unsigned short* indices, unsigned count, IDirect3DIndexBuffer9* buffer,
                                  unsigned capacity, unsigned long usage, int pool, unsigned& capacityBytes);
+#if defined(_M_IX86)
+    // E8F200 has different ownership on Lock failure: the returned address
+    // may already have been released. Keep Upload for new native callers.
+    IDirect3DIndexBuffer9* PackBuffer(const unsigned short* indices, unsigned count, unsigned capacity,
+                                     IDirect3DIndexBuffer9* previous, unsigned& capacityBytes,
+                                     unsigned pool, unsigned usage);
+#endif
 
     // These three methods return borrowed references owned by this manager.
     IDirect3DIndexBuffer9* GetQuadBuffer(unsigned minQuads, unsigned capacityQuads, bool populate,

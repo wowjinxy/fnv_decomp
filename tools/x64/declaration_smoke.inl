@@ -13,7 +13,7 @@ bool NiDX9Renderer::UsesSoftwareVertexProcessing() const { return true; }
 static void *devSlots[87], *declSlots[3], *vbSlots[14], *geoSlots[37], *groupSlots[8];
 struct Handle { void** methods; unsigned refs; };
 static Handle device{devSlots}, decl{declSlots}, vb{vbSlots};
-static unsigned created, locks, unlocks, size, lastFlags;
+static unsigned created, locks, unlocks, size, lastFlags, currentFVF;
 static bool reject, rejectUpload;
 static D3DVERTEXELEMENT9 elements[20];
 static unsigned char storage[128];
@@ -35,6 +35,7 @@ static HRESULT __stdcall describe(Handle* h, D3DVERTEXBUFFER_DESC* d)
 {
     assert(h == &vb);
     d->Format = D3DFMT_VERTEXDATA;
+    d->FVF = currentFVF;
     d->Size = sizeof(storage);
     return S_OK;
 }
@@ -178,6 +179,10 @@ static void checkUpload(NiDX9Renderer* renderer)
     assert(!decl.refs);
 }
 
+#ifdef FNV_TEST_FIXED_VERTEX
+#include "vertex_upload_smoke.inl"
+#endif
+
 int main()
 {
     devSlots[1] = declSlots[1] = reinterpret_cast<void*>(&retain);
@@ -200,6 +205,9 @@ int main()
         manager = &buffers;
         checkInputs(renderer);
         checkUpload(renderer);
+#ifdef FNV_TEST_FIXED_VERTEX
+        checkFixedUpload();
+#endif
         assert(device.refs == 1);
     }
     DestroyBucketTable();

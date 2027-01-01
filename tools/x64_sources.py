@@ -163,6 +163,7 @@ from x86_shader_declaration import shader_declaration
 from x86_pass_stages import pass_stages
 from x86_error_shader import error_shader
 from x86_presented_targets import presented_targets
+from x86_vertex_upload import vertex_upload
 from x86_world_callers import world_callers
 from x86_world_transform import world_transform
 from x86_scene_basis import scene_basis
@@ -2288,6 +2289,7 @@ def port_source(source, relative, arch='x64'):
         result = presented_targets(result, relative)
         result = world_callers(result, relative)
         result = world_transform(result, relative)
+        result = vertex_upload(result, relative)
     return result
 
 
