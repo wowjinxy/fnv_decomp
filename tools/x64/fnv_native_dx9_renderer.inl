@@ -1,6 +1,7 @@
 // Native object ownership and the factory chain starting at PC 0x00e73415.
 #include "NiDX9Renderer.h"
 #if defined(_M_IX86)
+#include <atomic>
 #include "fnv_win32_shader_system.h"
 #include "fnv_win32_d3d9_loader.h"
 #include "fnv_win32_registered_shaders.h"
@@ -325,6 +326,17 @@ NiDX9Renderer::~NiDX9Renderer()
 NiDX9Renderer* FnvStartup::FinishRendererResources(const DeviceRequest& request,
     const NativeRenderDevice& device, NiRenderTargetGroup& group)
 {
+#if defined(_M_IX86)
+    // The base constructor publishes a borrowed pointer. Reject concurrent
+    // or reentrant creation before it can replace a live renderer, including
+    // while an unsuccessful creation is still unwinding its device bindings.
+    static std::atomic_flag creating = ATOMIC_FLAG_INIT;
+    if (creating.test_and_set())
+        return nullptr;
+    struct CreationGuard { ~CreationGuard() { creating.clear(); } } guard;
+    if (NiRenderer::ms_pRenderer || shaderServiceRenderer || HasRenderer())
+        return nullptr;
+#endif
     if (!device.api || !device.device || !group.GetBuffer_00ee84f0(0))
         return nullptr;
     std::unique_ptr<NiDX9Renderer> renderer(new NiDX9Renderer(request, device, group));
@@ -348,7 +360,7 @@ NiDX9Renderer* FnvStartup::FinishRendererResources(const DeviceRequest& request,
     if (!renderer->RegisterPersistentTextureLoader())
         return nullptr;
 #endif
-    return renderer.release(); // only Renderer_Init publishes it
+    return renderer.release(); // Renderer_Init takes the game's counted reference.
 }
 
 bool NiDX9Renderer::CreateTextureFormatTablesAndErrorTexture()

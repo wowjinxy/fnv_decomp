@@ -195,6 +195,7 @@ OWNERS = {
         ('011f5d00', 'Ni2DBuffer', 'NiObject', None),
         ('011f5d08', 'NiShader', None, None),
         ('0126f754', 'NiD3DShader', 'NiD3DShaderInterface', None),
+        ('0126f9f0', 'NiDX9ErrorShader', 'NiD3DShader', None),
         ('0126f75c', 'NiD3DShaderInterface', 'NiShader', None),
         ('011f5e84', 'NiVectorExtraData', 'NiExtraData', 'NiVectorExtraData_ms_RTTI'),
         ('011f5eac', 'NiSwitchStringExtraData', 'NiExtraData', 'NiSwitchStringExtraData_ms_RTTI'),

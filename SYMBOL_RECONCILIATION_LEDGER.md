@@ -19329,3 +19329,31 @@ the topic-info, topic and quest field reads on DialogueItem.
   Full game still does not link. Next: the renderer error shader and the
   non-owning renderer binding needed during initialization.
   Link log SHA256: 7e98983d28cf1c413a31ca683344ba8002b4667554fa13a89fc429a54fa85215.
+
+### 2027-01-01: Win32 DX9 error shader and renderer publication (vap391)
+
+* PC E7363E..E73677 creates the 0x40-byte E909E0 error shader, invokes
+  slot 19 and retains it even if initialization fails. Use the native
+  NiD3DShader base, fixed-string name and pass/stage pools. The E6E6E0
+  setter retains a distinct non-null shader; the pass aliases at +3C and
+  0126F74C are borrowed. The 60-slot table differs from the base at slots
+  0, 2, 19, 22 and 24. RTTI 0126F9F0 derives from 0126F754. E90970 sets
+  stream 0 entry 0 to POSITION/FLOAT3. E90590 draws three random values
+  for color and saves five states; E90760 perturbs only a local transform
+  and forwards null skin/partition to the base.
+* A62B42 publishes the borrowed renderer during base construction. Keep
+  the counted game reference separate until device setup succeeds, and
+  prevent overlapping creation. Win32 /Od and /O2 tests passed for
+  teardown and reuse, failed initialization then retry, state, declaration,
+  random inputs, transform preservation, creation failure and reference
+  lifetimes. Regenerated sources matched the four rebuilt units and
+  relevant headers; shader and pass tests also passed on that fresh tree.
+  Recording device/service boundaries, not a live render or launch.
+* Strict 3,020 objects vs vap390: 105,784 -> 105,764 unresolved, 131,854
+  -> 131,829 mentions, zero duplicates, no new or increased names. Six-step
+  startup trace 260 -> 259 (CreateErrorShader). CRT 10,926/6,925/4,001
+  and 212 descriptor checks passed. No changed library members. Gamebryo
+  16, BSShader, Bethesda 8 and 8+16 retained their sets (0/3,265/5,024/
+  4,883), no duplicate names. Full game still does not link. Next: check
+  the unskinned E807D0 transform path and E6FBB0 world matrix ownership.
+  Link log SHA256: 46c3b387b6abea7d011ad08ed93787c0c934c1bd88cb8fb47254a8f8ecde151d.

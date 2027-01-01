@@ -17,8 +17,11 @@ NiRenderer::NiRenderer()
     ::InitializeCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(m_kRendererLock));
     ::InitializeCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(m_kPrecacheCriticalSection));
     ::InitializeCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(m_kSourceDataCriticalSection));
-    // Publish only after the resource factory has successfully initialized the
-    // concrete renderer, not while its base subobject is being constructed.
+#if defined(_M_IX86)
+    // A62B42: the shader interfaces borrow this pointer during construction.
+    // The game's counted renderer (011C73B4) is not published here.
+    ms_pRenderer = this;
+#endif
 }
 
 NiRenderer::~NiRenderer()

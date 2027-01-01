@@ -15,7 +15,7 @@ DECL = CONSOLE + 'niconsoleshaderdeclaration.cpp'
 DATA = CONSOLE + 'nigeometrybufferdata.cpp'
 
 
-def run():
+def declaration_fixture():
     native = ROOT / 'tools/x64'
     arrays = (native / 'fnv_native_tes_array.inl').read_text()
     body = '\n'.join([
@@ -27,8 +27,12 @@ def run():
         '#include "fnv_win32_shader_packing.inl"',
         'extern unsigned DAT_0126f508[17];',
         packing_sources(),
-        '#include "declaration_smoke.inl"',
     ])
+    return body
+
+
+def run():
+    body = declaration_fixture() + '\n#include "declaration_smoke.inl"\n'
     cl, env = find_msvc('x86')
     with TemporaryDirectory(prefix='declaration-') as folder:
         work = Path(folder)

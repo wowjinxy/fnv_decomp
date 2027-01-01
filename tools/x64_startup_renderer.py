@@ -391,6 +391,15 @@ void SetNativeRenderer(NiDX9Renderer* next)
 {
     if (next == renderer)
         return;
+#if defined(_M_IX86)
+    // 004DAA55 -> 0066B0D0: release while the old owner is still visible.
+    // NiRenderer owns the separate borrowed pointer at 011F4748.
+    if (renderer)
+        renderer->DecRefCount();
+    renderer = next;
+    if (renderer)
+        renderer->IncRefCount();
+#else
     if (next)
         next->IncRefCount();
     NiDX9Renderer* previous = renderer;
@@ -398,6 +407,7 @@ void SetNativeRenderer(NiDX9Renderer* next)
     NiRenderer::ms_pRenderer = next;
     if (previous)
         previous->DecRefCount();
+#endif
 }
 }
 NiDX9Renderer* Renderer_GetNIRenderer() { return renderer; }
@@ -517,10 +527,15 @@ void* DAT_011c6fbc;
         auto* initialized = FnvStartup::FinishRendererResources(request, device, *defaultGroup);
         if (!initialized)
             return false;
+#if defined(_M_IX86)
+        SetNativeRenderer(initialized);
+#endif
         ::DAT_01189468 = device.caps.PixelShaderVersion & 0xffff;
         ::DAT_0118946c = device.caps.VertexShaderVersion & 0xffff;
         ::DAT_011c6fba = (device.caps.DevCaps & D3DDEVCAPS_NPATCHES) && ::TESRenderer_GetNPatchSegments() > 1;
-        SetNativeRenderer(initialized);''' + source[end:]
+#if !defined(_M_IX86)
+        SetNativeRenderer(initialized);
+#endif''' + source[end:]
     source = source.replace('    else\n    {\n        return 0;\n    }\n    if (*DAT_011c73f4.Int()',
                             '''    else
     {
