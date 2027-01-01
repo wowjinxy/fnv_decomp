@@ -9,6 +9,7 @@
 #include "fnv_dx9_render_texture.h"
 #include "fnv_device_notifications.h"
 #include "fnv_dx9_pixel_format.h"
+#include "fnv_dx9_render_state.h"
 #include <cstdio>
 #include <utility>
 
@@ -168,6 +169,35 @@ bool CheckQueryCleanup(IDirect3DDevice9& device)
     return ok;
 }
 
+bool CheckShaderState(FnvStartup::DeviceRequest request)
+{
+    request.deviceMode = 1; // Non-pure HWVP so the driver can report actual values.
+    FnvStartup::NativeRenderDevice native;
+    if (FAILED(FnvStartup::CreateD3D9Device(request, native)) || native.isEx != request.useEx ||
+        (native.behavior & D3DCREATE_PUREDEVICE))
+        return false;
+    auto& device = *native.device;
+    FnvStartup::DX9RenderState state(device);
+    const unsigned stages = native.caps.MaxTextureBlendStages;
+    const unsigned samplers = state.SamplerCount(native.caps);
+    auto matches = [&](D3DRENDERSTATETYPE id, DWORD expected) {
+        DWORD driver, cached;
+        return SUCCEEDED(device.GetRenderState(id, &driver)) && state.ReadState(id, cached) &&
+            driver == expected && cached == expected;
+    };
+    DWORD op, address;
+    if (!stages || !samplers || FAILED(state.Initialize(native.caps)) ||
+        !matches(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA) || !matches(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA) ||
+        FAILED(device.GetTextureStageState(stages - 1, D3DTSS_COLOROP, &op)) || op != D3DTOP_DISABLE ||
+        FAILED(device.GetSamplerState(samplers - 1, D3DSAMP_ADDRESSU, &address)) || address != D3DTADDRESS_CLAMP ||
+        FAILED(state.RestoreState(D3DRS_SRCBLEND)) || FAILED(state.RestoreState(D3DRS_DESTBLEND)) ||
+        !matches(D3DRS_SRCBLEND, D3DBLEND_ONE) || !matches(D3DRS_DESTBLEND, D3DBLEND_ZERO))
+        return false;
+    std::printf("D3D9%s: blend pair and restore, final stage of %u and sampler of %u verified\n",
+                request.useEx ? "Ex" : "", stages, samplers);
+    return true;
+}
+
 int CheckDevice(HWND window, bool useEx)
 {
     FnvStartup::DeviceRequest request{64, 64, 8, window, window, D3DADAPTER_DEFAULT,
@@ -183,6 +213,8 @@ int CheckDevice(HWND window, bool useEx)
     bad.adapter = ~0u;
     if (SUCCEEDED(FnvStartup::ValidateDisplay(bad, requirements, resized)))
         return 6;
+    if (!CheckShaderState(request))
+        return 17;
     FnvStartup::NativeRenderDevice native;
     const HRESULT hr = FnvStartup::CreateD3D9Device(request, native);
     if (FAILED(hr))

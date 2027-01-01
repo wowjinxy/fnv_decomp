@@ -19046,3 +19046,36 @@ the topic-info, topic and quest field reads on DialogueItem.
   live device, startup or rendering test. Next: verify the startup
   BSShaderManager_Free call and the DX9 material-library binding path.
   Link log SHA256: 233b84f95fb30f6807c8bbaff5b7d5aedd026d50733071c6ab9f921ee8914179.
+
+### 2027-01-01: Win32 shader system binding and teardown (vap381)
+
+* E7349D -> E81940 publishes pass, stage, group, program factory, creator
+  and active-renderer slots before initializing state and calling the D3D
+  factory's +70 library callback. Shared the device and factory phases,
+  retaining the legacy InitRenderer's +8B8 state slot +100 (E911E0).
+  The native non-virtual cache uses Initialize instead. Unwind all four
+  device holds on a failed state write before touching the library map.
+* E7563C constructs an empty borrowed-shader list at +90C. E75C91 clears
+  material references and purges registered shaders before E819F0; fixed
+  the latter's C/C++ linkage disagreement. Drop pass and stage before
+  the program maps, then the remaining device bindings. Unrelated
+  ReleaseRendererServices cleanup is still unresolved.
+* E88060 uses the stage count and sampler count set by E6C3C8..E6C3F3.
+  E912D4 sets SRCALPHA/INVSRCALPHA without overwriting the saved table
+  values ONE/ZERO. Both real Win32 D3D9 and D3D9Ex devices verified
+  blend/restore, stage 7, sampler 15, 2D and six cube-face readbacks,
+  64x64 RGB 3579BD, implicit targets and occlusion queries. Isolated
+  device test only; no game launch, game scene or x64 run.
+* /Od and /O2: shader system (recording device, factory boundaries,
+  failed state setup, library absent, reuse and cleanup), D3D factory,
+  device holders, program factory and instance-rendering tests passed.
+  Stage application passed normal and injected-failure cases.
+* Rebuilt 5 units, none in the 23 modular archives. Strict 3,020-object
+  Win32 link vs vap380: unresolved 106,101 -> 106,098, mentions 133,156
+  -> 133,153, startup 266 -> 265 (BindShaderMaterialLibraries). No
+  additions or increases, zero duplicates. CRT checks 10,926/6,925/4,001
+  and 209 RTTI descriptors passed. Standalone Gamebryo 15 links 0/0;
+  BSShader 3,270, Bethesda 8 5,029 and 8+15 4,920 unchanged. The game
+  does not link. Next: trace E734A2 onward through geometry groups,
+  lights and error-shader creation and separate non-shader cleanup.
+  Link log SHA256: e4940bbd7d9e8da2e20695becba4c60869e39250ce7ecf995af919deeafef2e9.

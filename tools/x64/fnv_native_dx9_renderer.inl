@@ -1,6 +1,15 @@
 // Native object ownership and the factory chain starting at PC 0x00e73415.
 #include "NiDX9Renderer.h"
 #if defined(_M_IX86)
+#include "fnv_win32_shader_system.h"
+#include "fnv_win32_registered_shaders.h"
+extern "C" void __cdecl RunRegistryHandlers() throw();
+void __cdecl NiD3DPass_SetMaxTextureBlendStages(int);
+void __cdecl NiD3DPass_SetMaxSimultaneousTextures(int);
+void __cdecl NiD3DPass_SetMaxSamplers(int);
+static_assert(offsetof(NiDX9Renderer, _undescribed_8CC) + 0x40 == 0x90c);
+static_assert(offsetof(NiDX9Renderer, kD3DView) == 0x980);
+
 // PC 010EE4BC slot 84 -> 00A89AF0 (ret 4). DX9 requires no palette data.
 void NiDX9Renderer::CreatePaletteData(NiPalette*) {}
 #endif
@@ -192,6 +201,9 @@ NiDX9Renderer::NiDX9Renderer(const FnvStartup::DeviceRequest& request,
           device.adapterIdentity, device.adapterFormat, device.behavior, {{request.deviceWindow, &group}}}),
       m_useD3D9Ex(device.isEx)
 {
+#if defined(_M_IX86)
+    FnvRendererShaders::Initialize(reinterpret_cast<GraphicsRenderer*>(this));
+#endif
     m_nativeDevice->api->AddRef();
     pD3DDevice->AddRef();
     group.IncRefCount();
@@ -201,15 +213,27 @@ NiDX9Renderer::~NiDX9Renderer()
 {
     // Managers must go before the device and before the counted target.
     if (m_nativeDevice->servicesStarted)
+    {
+#if defined(_M_IX86)
+        // E75C91..E75CA2. Unload the borrowed shaders while the renderer,
+        // program cache and all four device bindings are still live.
+        RunRegistryHandlers();
+        FnvRendererShaders::Purge(reinterpret_cast<GraphicsRenderer*>(this));
+        NiD3DShaderInterface_ShutdownShaderSystem();
+#endif
+        // Remaining non-shader services still require their own cleanup.
         ReleaseRendererServices();
+    }
     delete m_textureManager;
     delete m_indexBuffers;
     delete m_vertexBuffers;
     DestroyNotifications();
     if (FnvStartup::shaderServiceRenderer == this)
     {
+#if !defined(_M_IX86)
         NiD3DTextureStage_SetD3DRenderer(nullptr);
         BSStageState::groupRenderer = nullptr;
+#endif
         FnvStartup::shaderProgramFactory = nullptr;
         FnvStartup::shaderServiceRenderer = nullptr;
     }
@@ -265,8 +289,10 @@ bool NiDX9Renderer::CreateTextureManager()
 bool NiDX9Renderer::CreateRenderState() // PC 0x00e91590, state setup of 0x00e81940
 {
     auto next = std::make_unique<FnvStartup::DX9RenderState>(*pD3DDevice);
+#if !defined(_M_IX86)
     if (FAILED(next->Initialize(m_nativeDevice->caps)))
         return false;
+#endif
     m_nativeDevice->renderState = std::move(next);
     pRenderState = m_nativeDevice->renderState.get();
     return true;
@@ -274,21 +300,45 @@ bool NiDX9Renderer::CreateRenderState() // PC 0x00e91590, state setup of 0x00e81
 
 bool NiDX9Renderer::BindShaderProgramFactory()
 {
-    // Program creation and render-state-group routing from 0x00e81940.
-    // Unported NiD3DShaderLibrary clients cannot use SDK pointers at x86
-    // byte offsets; they have a distinct, still-required startup phase.
+    // Native package/bytecode ownership is independent of the PC program maps.
     if (FnvStartup::shaderServiceRenderer || !pRenderState)
         return false;
     m_nativeDevice->programFactory = std::make_unique<FnvStartup::DX9ProgramFactory>(*pD3DDevice);
+#if defined(_M_IX86)
+    const auto& caps = m_nativeDevice->caps;
+    NiD3DPass_SetMaxTextureBlendStages(caps.MaxTextureBlendStages);
+    NiD3DPass_SetMaxSimultaneousTextures(caps.MaxSimultaneousTextures);
+    NiD3DPass_SetMaxSamplers(FnvStartup::DX9RenderState::SamplerCount(caps));
+#endif
     BSStageState::InitializeTables();
     BSStageState::InitializeSamplers(m_nativeDevice->caps.TextureFilterCaps, m_nativeDevice->caps.TextureCaps);
+#if !defined(_M_IX86)
     NiD3DTextureStage_SetD3DRenderer(this);
     BSStageState::groupRenderer = pRenderState;
     NiD3DPass::SetActiveRenderer(this);
+#endif
     FnvStartup::shaderProgramFactory = m_nativeDevice->programFactory.get();
     FnvStartup::shaderServiceRenderer = this;
     return true;
 }
+
+#if defined(_M_IX86)
+bool NiDX9Renderer::BindShaderMaterialLibraries()
+{
+    // E7349D -> E81940. The PC calls +100 on +8B8 (render state), not
+    // on +288 (D3D device). The native cache has no virtual method table.
+    FnvShaderSystem::BindDevices(this);
+    if (FAILED(pRenderState->Initialize(m_nativeDevice->caps)))
+    {
+        FnvShaderSystem::DetachPass();
+        FnvShaderSystem::DetachDevices();
+        m_nativeDevice->servicesStarted = false;
+        return false; // No library callback or program allocation took place.
+    }
+    FnvShaderSystem::AttachLibraries(reinterpret_cast<GraphicsRenderer*>(this));
+    return true;
+}
+#endif
 
 bool NiDX9Renderer::CreateVertexBufferManager() // PC 0x00e734a2..0x00e734c7
 {

@@ -12,6 +12,11 @@ using List = NiTPointerList<NiD3DShaderInterface*>;
 static_assert(sizeof(Node) == 12 && offsetof(Node, m_element) == 8);
 static_assert(sizeof(List) == 12 && offsetof(List, m_kItemCount) == 8);
 
+void Initialize(GraphicsRenderer* renderer) // E7563C
+{
+    ::new (reinterpret_cast<unsigned char*>(renderer) + 0x90c) List{};
+}
+
 static List& Registered(GraphicsRenderer* renderer)
 {
     return *reinterpret_cast<List*>(reinterpret_cast<unsigned char*>(renderer) + 0x90c);

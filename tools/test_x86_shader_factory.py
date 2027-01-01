@@ -279,6 +279,12 @@ static void exercise() {
 }
 
 int main() {
+    std::memset(&renderer.registered, 0xa5, sizeof(renderer.registered));
+    renderer.tail[sizeof(renderer.tail) - 1] = 0x7d;
+    FnvRendererShaders::Initialize(&renderer);
+    assert(!renderer.registered.m_pkHead && !renderer.registered.m_pkTail);
+    assert(!renderer.registered.m_kItemCount.m_uiCount);
+    assert(renderer.tail[sizeof(renderer.tail) - 1] == 0x7d);
     NiGlobalStringTable__SDMInit();
     assert(!NiShaderFactory::GetInstance() && !NiD3DShaderFactory_GetD3DShaderFactory());
     assert(!NiShaderFactory_ReportError(1, 0, nullptr));

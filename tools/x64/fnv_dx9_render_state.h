@@ -13,6 +13,13 @@ class DX9RenderState {
 public:
     explicit DX9RenderState(IDirect3DDevice9& device) noexcept : m_device(device) {}
 
+    // E6C3DC: before PS 2.0 the sampler limit follows blend stages,
+    // not MaxSimultaneousTextures (which is tracked separately).
+    static unsigned SamplerCount(const D3DCAPS9& caps) noexcept
+    {
+        return caps.PixelShaderVersion >= D3DPS_VERSION(2, 0) ? 16u : caps.MaxTextureBlendStages;
+    }
+
     HRESULT Initialize(const D3DCAPS9& caps) noexcept
     {
         // Initial values and order: PC tables 0x011bfce8 / 0x011c04f0 /
@@ -85,7 +92,7 @@ public:
             m_render[entry.id].saved = entry.value;
             m_render[entry.id].hasSaved = true;
         }
-        for (unsigned i = 0; i < 2 && i < caps.MaxTextureBlendStages; ++i)
+        for (unsigned i = 0; i < m_stages.size() && i < caps.MaxTextureBlendStages; ++i)
         {
             for (const auto& entry : stages)
             {
@@ -96,8 +103,8 @@ public:
                     return hr;
             }
         }
-        const unsigned samplerCount = caps.PixelShaderVersion >= D3DPS_VERSION(2, 0) ? 16u : caps.MaxSimultaneousTextures;
-        for (unsigned i = 0; i < 2 && i < samplerCount; ++i)
+        const unsigned samplerCount = SamplerCount(caps);
+        for (unsigned i = 0; i < m_samplers.size() && i < samplerCount; ++i)
         {
             for (const auto& entry : samplers)
             {
@@ -107,8 +114,14 @@ public:
             }
         }
 
-        static constexpr struct { D3DRENDERSTATETYPE id; DWORD value; } startupOverrides[] = {
+        // E912D4 reads the blend pair set by E88328. The table values
+        // ONE/ZERO stay in the saved slots for RestoreState.
+        const DWORD tableFogCaps = D3DPRASTERCAPS_FOGTABLE | D3DPRASTERCAPS_WFOG;
+        const DWORD fogMode = (caps.RasterCaps & tableFogCaps) == tableFogCaps ? D3DFOG_LINEAR : D3DFOG_NONE;
+        const struct { D3DRENDERSTATETYPE id; DWORD value; } startupOverrides[] = {
+            {D3DRS_SRCBLEND, D3DBLEND_SRCALPHA}, {D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA},
             {D3DRS_ALPHAFUNC, D3DCMP_ALWAYS}, {D3DRS_ZFUNC, D3DCMP_ALWAYS}, {D3DRS_ZWRITEENABLE, FALSE},
+            {D3DRS_FOGTABLEMODE, fogMode},
             {D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR}, {D3DRS_NORMALIZENORMALS, TRUE}
         };
         for (const auto& entry : startupOverrides)
@@ -117,8 +130,7 @@ public:
             if (FAILED(hr))
                 return hr;
         }
-        const DWORD tableFogCaps = D3DPRASTERCAPS_FOGTABLE | D3DPRASTERCAPS_WFOG;
-        return SetState(D3DRS_FOGTABLEMODE, (caps.RasterCaps & tableFogCaps) == tableFogCaps ? D3DFOG_LINEAR : D3DFOG_NONE);
+        return S_OK;
     }
 
     // Raw state IDs are used by render-pass lists (and vendor-specific
