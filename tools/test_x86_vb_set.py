@@ -12,7 +12,7 @@ def run():
     group = source(STATIC)
     assert 'fnv_win32_static_sets.inl' in group
     assert 'VBSetLocal' not in group
-    types = group[group.index('typedef NiTMapBase<'):group.index('// Functions are listed')]
+    types = group[group.index('typedef NiTMapBase<'):group.index('#include "fnv_win32_static_sets.inl"')]
     check('vb_set', SETUP + source(SETS) + types + TEST)
 
 

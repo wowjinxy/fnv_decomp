@@ -35,8 +35,6 @@ def geometry_groups(text, path):
         ):
             text = block(text, begin, end, '')
         return text
-    if path == STATIC:
-        return static_group(text)
     if path in (GRASS, CONSOLE + '.cpp', CONSOLE + '_rtm_variant.cpp',
                 CONSOLE + '_decl_variant.cpp', CONSOLE + '_noehsc_variant.cpp'):
         return word_maps(text, path)
@@ -61,28 +59,4 @@ def word_maps(text, path):
     if '_rtm_' in path:
         for name in ('map1', 'map2', 'map3'):
             text = edit(text, f'((NiVBSet*)&{name})->Create(', f'((FnvWordMap*)&{name})->InsertOrUpdate(')
-    return text
-
-
-def static_group(text):
-    text = block(text, '#include "../../../../include/NiVBBlock.h"', 'typedef NiTMapBase<',
-                 '#include "fnv_win32_vb_set.h"\n')
-    text = block(text, 'struct NiVBChip\n', '// @fnv 0x00e94770', '')
-    text = edit(text, 'pkChip->m_pkOwningStream', 'pkChip->m_pkVB')
-    text = edit(text, 'pkChip->m_pkTreeBlock', 'pkChip->m_pkBlock')
-    text = edit(text, 'reinterpret_cast<VBSetLocal_00e94b00*>(pkBlock->m_pBuffer)->FreeChip'
-                '(pkBlock->m_uiIndex, pkChip->m_uiPosition);',
-                'pkBlock->m_pkSet->FreeChip(pkBlock->m_uiIndex, pkChip->m_uiIndex);')
-    text = block(text, 'void __cdecl _NiFreeAlias(void*);\nvoid __cdecl _delete', '// @fnv 0x00e94d00', '')
-    text = block(text, 'void* __cdecl NiMalloc(unsigned int size);', 'namespace fnv_00e94c00 {',
-                 '#include "fnv_win32_static_sets.inl"\n\n')
-    text = block(text, '// @fnv 0x00e946b0', 'struct S_00e948f0_Rtti', '')
-    text = block(text, 'inline void* operator new(size_t, void* p)', 'struct S_00e948f0_Obj', '')
-    text = block(text, 'extern int DAT_011c0ce0;', 'struct VbDesc', '')
-    text = block(text, 'void* __cdecl Object_DispatchCommandFour(unsigned int n);', '// @fnv 0x00e94a30', '')
-    text = text.replace('VBSetLocal_00e94b00*', 'NiVBSet*').replace('VbNode*', 'NiVBChip*')
-    text = edit(text, '(NiVBSet*)NiVBSet_Create(0x10000, owner->m_pkD3DDevice,',
-                'NiVBSet::Create(0x10000, static_cast<IDirect3DDevice9*>(owner->m_pkD3DDevice),')
-    text = edit(text, 'object->NiVBSet_AllocateChip(', 'object->AllocateChip(')
-    text = edit(text, 'r->m_0c / stride', 'r->m_uiOffset / stride')
     return text

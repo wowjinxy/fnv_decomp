@@ -4,12 +4,26 @@
 #include "fnv_win32_shader_system.h"
 #include "fnv_win32_d3d9_loader.h"
 #include "fnv_win32_registered_shaders.h"
+#include "fnv_win32_geometry_manager.h"
 extern "C" void __cdecl RunRegistryHandlers() throw();
 void __cdecl NiD3DPass_SetMaxTextureBlendStages(int);
 void __cdecl NiD3DPass_SetMaxSimultaneousTextures(int);
 void __cdecl NiD3DPass_SetMaxSamplers(int);
 static_assert(offsetof(NiDX9Renderer, _undescribed_8CC) + 0x40 == 0x90c);
 static_assert(offsetof(NiDX9Renderer, kD3DView) == 0x980);
+static_assert(offsetof(NiDX9Renderer, pGeometryGroupManager) == 0x8ac);
+static_assert(offsetof(NiDX9Renderer, m_unsharedGroup) == 0x8b0);
+static_assert(offsetof(NiDX9Renderer, m_dynamicGroup) == 0x8b4);
+
+// E7351F..E7357B. Borrow the vertex buffer manager, not the declaration manager.
+bool NiDX9Renderer::CreateGeometryGroups()
+{
+    pGeometryGroupManager = NiD3DGeometryGroupManager::Create(pD3DDevice, m_vertexBuffers);
+    pGeometryGroupManager->SetFlag((GetFlags() & 2) != 0);
+    m_unsharedGroup = pGeometryGroupManager->CreateGroup(NiGeometryGroupManager::UNSHARED);
+    m_dynamicGroup = pGeometryGroupManager->CreateGroup(NiGeometryGroupManager::DYNAMIC);
+    return m_unsharedGroup && m_dynamicGroup;
+}
 
 // PC 010EE4BC slot 84 -> 00A89AF0 (ret 4). DX9 requires no palette data.
 void NiDX9Renderer::CreatePaletteData(NiPalette*) {}
@@ -229,9 +243,25 @@ NiDX9Renderer::~NiDX9Renderer()
         // Remaining non-shader services still require their own cleanup.
         ReleaseRendererServices();
     }
+#if defined(_M_IX86)
+    // E75E9D..E75F0B. Remove empty groups before destroying the manager.
+    delete m_vertexBuffers;
+    m_vertexBuffers = nullptr;
+    delete m_indexBuffers;
+    m_indexBuffers = nullptr;
+    if (pGeometryGroupManager)
+    {
+        pGeometryGroupManager->RemoveGroup(m_unsharedGroup);
+        pGeometryGroupManager->RemoveGroup(m_dynamicGroup);
+        delete pGeometryGroupManager;
+        pGeometryGroupManager = nullptr;
+    }
+    delete m_textureManager;
+#else
     delete m_textureManager;
     delete m_indexBuffers;
     delete m_vertexBuffers;
+#endif
     DestroyNotifications();
     if (FnvStartup::shaderServiceRenderer == this)
     {

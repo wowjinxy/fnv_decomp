@@ -19106,3 +19106,34 @@ the topic-info, topic and quest field reads on DialogueItem.
   The game does not link. Next: dynamic and unshared groups and manager
   dispatch at E7351F; CreateGeometryGroups remains a startup dependency.
   Link log SHA256: 3cbdbfdaf99b631dda9c59d99dd7c201121d20f3da947d9722da7c59b53f73ae.
+
+### 2027-01-01: Win32 geometry groups at renderer startup (vap383)
+
+* E7351F..E7357B, E75EC7, E88EB0: publish the manager, hold the
+  device and borrow the vertex-buffer manager. Select unshared and
+  dynamic in order, remove both before manager destruction. Repeated
+  requests reuse these two groups. Static groups are distinct owners.
+  Checked compiled slots: manager destructor first, group destructor
+  last (+24h), per-stream release at +1Ch. Preserve the other A93C50
+  array instantiations including the unsigned revision accessor.
+* E948F0/E953C0: buffer creation for scene data and skin partitions,
+  tri-list vs strip and packed dirty flags. E94A30 differs from E94DE0
+  and E95500: the static screen path does not publish the new buffer.
+  Preserved PC preconditions: only remove registered groups; populated
+  first partition on skin removal; paired records for all dynamic
+  streams before purge. Dynamic chips borrow COM resources. E987C0
+  appends when possible and switches to DISCARD at offset zero.
+* /Od + /O2 isolated Win32 tests with native allocator and recording
+  device: group registration, shrinking live streams, normal vs Ex,
+  static and dynamic allocation, rotation, allocation failure/retry,
+  partition dispatch, repeated shutdown, plus vb_set, switch revisions
+  and shader system. Not an in-game render. All 16 units compiled.
+* Strict 3,020-object link vs vap382: 106,051 -> 105,970 unresolved
+  (-81), 133,081 -> 132,979 mentions (-102), no additions/increases,
+  zero duplicates. Startup 265 -> 264 (only CreateGeometryGroups).
+  CRT 10,926/6,925/4,001 and 209 RTTI checks passed. Gamebryo 15
+  standalone 0/0. No changed modular members: BSShader 3,269,
+  Bethesda 8 5,028 and 8+15 4,919, unchanged sets, zero duplicates.
+  No game executable yet. Next: E8BAE0 light manager, E8B170 render
+  modes and E8B630 teardown; distinguish native state from PC vtable.
+  Link log SHA256: d3c7e6c00ce95f8cdaffb761ac893e41f59c0b7bb9ca8d8a2ef782c015b6180c.
