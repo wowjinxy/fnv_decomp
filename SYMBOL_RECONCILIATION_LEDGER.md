@@ -18694,3 +18694,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   needs its NiAlphaAccumulator base and typed constructor; do not treat
   the local view as a completed startup implementation. No executable.
   Link log SHA256: 47106281656d8dde4fbb6499d034e2b834d06328ffe9f74f5fa1a130b36446ba.
+
+### 2026-12-31: Win32 Main accumulator calls (vap367)
+
+* 86C2BA, 86C30D, 86C38E, 86C40C and 86C476 all call B660D0.
+  Use BSShaderManager's creation enum just as the other four units do.
+  Only +94 passes BRCM_NO_GROUPS, 1, 4; the other slots pass
+  BRCM_NORMAL, 1, 759. Check 0x280 allocation, +19C render mode and
+  +85 first-person field (4A1040, 936AA0). Preserve x64 int dispatch.
+* Regenerated 2691: all 217 compared COFF method bodies byte-identical
+  to vap366; same 381 public definitions. Checked the five changed
+  constructor relocations and the literal bytes of relabeled strings.
+  Main readers, main loop and accumulator checks passed /Od and /O2.
+* Strict: 106,559 unresolved (-1), no additions, unchanged zero
+  duplicates; depth-six WinMain blockers 302 -> 301, no additions.
+  This consolidates spellings, not an implementation: integer name 1
+  -> 0 mentions; enum name 4 -> 5; total unchanged at 133,811.
+  CRT and Gamebryo checks passed. The single affected staging object
+  is outside all 22 archives. Next: establish B660D0 base and member
+  lifetimes before defining the enum constructor. No game executable.
+  Link log SHA256: 3e35a914ffc5cef01e02d149ef0e7198a283467af27311fe65350fd602d99efa.

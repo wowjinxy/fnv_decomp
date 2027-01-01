@@ -35,16 +35,28 @@ static_assert(sizeof(FUN_0086c160) == (sizeof(void*) == 4 ? 0xa4 : 312), "Main l
 FUN_0086c160::FUN_0086c160(void* window, void* instance)
     : arg1(window), arg2(instance), thread(GetCurrentThreadId()) {
     FnvStartup::SetMainTarget(FnvStartup::MainTarget::RenderedMenu, nullptr);
-    acc88 = new BSShaderAccumulator(99, 1, 759);
-    acc8c = new BSShaderAccumulator(99, 1, 759);
+    // All five Win32 allocations call B660D0, including the no-groups pass.
+#ifdef _M_IX86
+    static constexpr auto normal = BSShaderManager::BRCM_NORMAL;
+    static constexpr auto noGroups = BSShaderManager::BRCM_NO_GROUPS;
+    static_assert(normal == 99 && noGroups == 100);
+    static_assert(sizeof(BSShaderAccumulator) == 0x280);
+    static_assert(offsetof(BSShaderAccumulator, eRenderMode) == 0x19c);
+    static_assert(offsetof(BSShaderAccumulator, b1stPerson) == 0x85);
+    static_assert(offsetof(FUN_0086c160, acc94) == 0x94);
+#else
+    static constexpr int normal = 99, noGroups = 100;
+#endif
+    acc88 = new BSShaderAccumulator(normal, 1, 759);
+    acc8c = new BSShaderAccumulator(normal, 1, 759);
     acc8c.m_pObject->eRenderMode = 12;
     acc8c.m_pObject->b1stPerson = true;
-    acc90 = new BSShaderAccumulator(99, 1, 759);
+    acc90 = new BSShaderAccumulator(normal, 1, 759);
     acc90.m_pObject->eRenderMode = 12;
     acc90.m_pObject->b1stPerson = true;
-    acc94 = new BSShaderAccumulator(100, 1, 4);
+    acc94 = new BSShaderAccumulator(noGroups, 1, 4);
     acc94.m_pObject->eRenderMode = 13;
-    acc98 = new BSShaderAccumulator(99, 1, 759);
+    acc98 = new BSShaderAccumulator(normal, 1, 759);
     camera = new NiCamera();
     if (*::g_011c3ea4.Int() > 1)
         queues.Start();
