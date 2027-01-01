@@ -18669,3 +18669,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   rebuilt; probes 8/22 at 5,048/4,940 (-1 each), all 255 combinations
   duplicate-free. No executable yet. Next: B660D0 accumulator lifetime.
   Link log SHA256: 6868ac4855748f24aa505a3cdea9330f1925104d8c5695417b4c7a9542dc7b4d.
+
+### 2026-12-31: Win32 instance rendering and shared texture-stage limit (vap366)
+
+* BD9120/BD9150 own a four-byte per-stage array at +0. Use the game
+  allocator (AA3E40/AA4060), unsigned saturating byte counts and two
+  distinct frees. B9A5B0/B9AA80 use the +28 field; B660D0/B656E0 use
+  +170. The E7F830 setter, six other units and both instance paths share
+  011BF558 (initial value 2). Corrected BD6190 and BC allocation calls
+  previously routed through the same local stand-in.
+* Ten units regenerated and compiled; /Od and /O2 instance allocation,
+  accumulator, render merge and pass-tree tests passed. Checked failed
+  allocations, overflow and free order. No render or game launch tested.
+* Strict vs vap365: 3,020 inputs, 106,560 unresolved (-10, no adds or
+  increases), 133,811 mentions, zero duplicates, startup set unchanged
+  at 302. Both remaining external stage-limit references have one owner.
+  CRT and 14-provider Gamebryo checks passed. All 255 combinations
+  duplicate-free; 8/22 probes at 5,044/4,937 (net -4/-3).
+* Six newly visible NiAlphaProperty references in the modular probes
+  reproduce in the pre-change accumulator regenerated against current
+  headers. All six come from the old FUN_00b660d0 vtable and resolve in
+  1396-nialphaproperty in the full link. Against that fresh control each
+  probe drops five names with none added. The real accumulator still
+  needs its NiAlphaAccumulator base and typed constructor; do not treat
+  the local view as a completed startup implementation. No executable.
+  Link log SHA256: 47106281656d8dde4fbb6499d034e2b834d06328ffe9f74f5fa1a130b36446ba.
