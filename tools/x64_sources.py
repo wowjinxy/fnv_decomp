@@ -267,6 +267,7 @@ from x86_d3d_factory import d3d_factory
 from x86_geometry_groups import geometry_groups
 from x86_geometry_dispatch import geometry_dispatch
 from x86_light_manager import light_manager
+from x86_shader_dispatch import shader_dispatch
 from x86_shader_devices import shader_devices
 from x86_shadow_consumers import shadow_consumers
 from x86_texture_purge import texture_purge
@@ -2255,6 +2256,7 @@ def port_source(source, relative, arch='x64'):
         result = instance_rendering(result, relative)
         result = geometry_dispatch(result, relative)
         result = light_manager(result, relative)
+        result = shader_dispatch(result, relative)
         result = accumulator_lifetime(result, relative)
         result = transform_controller(result, relative)
         result = uv_controller(result, relative)

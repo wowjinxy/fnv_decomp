@@ -19169,3 +19169,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   Full game still does not link. Next: E909E0 error shader constructor,
   E90A50 slot 19 initialization and E6E6E0 renderer ownership.
   Link log SHA256: 2cd4edd811bcfe4e49d5b7afa4d90e7b5ca66a0b6f3d97859594872ddf2d43f0.
+
+### 2027-01-01: Win32 Gamebryo shader base and Direct3D dispatch (vap385)
+
+* A8F440/A8F490: NiShader owns its fixed string and inherits NiRefObject.
+  A62660 reads +8; the two extra-data consumers now read their own names.
+  Base query defaults and untouched output arguments match the PC slots.
+  E81A50/E81AB0 releases the interface device after clearing the borrowed
+  renderer and state. Reset has no parameter (A29680).
+* E80570 forwards initialization. E805B0 forwards seven parameters and
+  pass zero; E807D0 is the transformation slot (24, not 25). Checked
+  compiled tables against 0109F584/010EF39C/010EEDA4 (47/59/60 slots)
+  and PC stack cleanup for slots 2 onward. No remaining external callers
+  of the retired free functions. All 35 affected Win32 units compiled.
+* Fresh /Od and /O2 shader dispatch tests: base queries, RTTI, pooled
+  name and object lifetime, binding without/with renderer, device
+  references on rebind, clear and destruction. Shader system and light
+  manager regressions passed in both modes. No scene rendering tested.
+* Strict 3,020-object link vs vap384: 105,928 -> 105,862 unresolved
+  (-66), 132,929 -> 131,949 mentions (-980), no additions/increases,
+  0 duplicates and identical 263 startup names. CRT 10,926/6,925/4,001
+  and 209 RTTI checks passed. Standalone Gamebryo now 16 providers 0/0.
+  BSShader 3,269 -> 3,268; Bethesda 8 5,028 -> 5,027 (-21/+20);
+  combined 8+15 -> 8+16 4,919 -> 4,886 (-51/+18). New modular imports
+  have full-build owners. All 255 Bethesda combinations duplicate-free.
+  Full link still fails. Next: E76210 persistent texture loader registration
+  after renderer creation, E916D0 factory; E909E0/E90A50 error shader.
+  Link log SHA256: c4f8bf47e05c8ec3a9eb275ef0c542e5ab80b262e105b55c83208ea60e6c9346.
