@@ -10,13 +10,14 @@ NiDX9VertexBufferManager* NiDX9Renderer::GetVertexBufferManager() const { return
 unsigned NiDX9Renderer::GetMaxStreams() const { return 2; }
 bool NiDX9Renderer::UsesSoftwareVertexProcessing() const { return true; }
 
-static void *devSlots[87], *declSlots[3], *vbSlots[14], *geoSlots[37], *groupSlots[8];
+static void *devSlots[105], *declSlots[3], *vbSlots[14], *geoSlots[37], *groupSlots[8];
 struct Handle { void** methods; unsigned refs; };
 static Handle device{devSlots}, decl{declSlots}, vb{vbSlots};
 static unsigned created, locks, unlocks, size, lastFlags, currentFVF;
 static bool reject, rejectUpload;
 static D3DVERTEXELEMENT9 elements[20];
 static unsigned char storage[128];
+static unsigned lockStart = 8;
 static ULONG __stdcall retain(Handle* h) { return ++h->refs; }
 static ULONG __stdcall drop(Handle* h) { assert(h->refs); return --h->refs; }
 static HRESULT __stdcall createDecl(Handle* h, const D3DVERTEXELEMENT9* p, IDirect3DVertexDeclaration9** out)
@@ -41,7 +42,7 @@ static HRESULT __stdcall describe(Handle* h, D3DVERTEXBUFFER_DESC* d)
 }
 static HRESULT __stdcall lockVB(Handle* h, unsigned offset, unsigned bytes, void** out, unsigned flags)
 {
-    assert(h == &vb && offset == 8 && bytes == 48);
+    assert(h == &vb && offset == lockStart && bytes == 48);
     ++locks;
     lastFlags = flags;
     *out = storage + offset;
@@ -181,6 +182,7 @@ static void checkUpload(NiDX9Renderer* renderer)
 
 #ifdef FNV_TEST_FIXED_VERTEX
 #include "vertex_upload_smoke.inl"
+#include "precache_upload_smoke.inl"
 #endif
 
 int main()
@@ -207,6 +209,7 @@ int main()
         checkUpload(renderer);
 #ifdef FNV_TEST_FIXED_VERTEX
         checkFixedUpload();
+        checkPrecache(renderer);
 #endif
         assert(device.refs == 1);
     }

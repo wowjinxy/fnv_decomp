@@ -8,6 +8,8 @@
 #include "fnv_win32_geometry_manager.h"
 #include "fnv_win32_light_manager.h"
 #include "fnv_win32_texture_loaders.h"
+#include "fnv_win32_precache.inl"
+#include "fnv_win32_precache_upload.inl"
 static_assert(offsetof(NiDX9Renderer, pRenderState) == 0x8b8);
 static_assert(offsetof(NiDX9Renderer, pLightManager) == 0x8c8);
 
@@ -263,6 +265,9 @@ NiDX9Renderer::NiDX9Renderer(const FnvStartup::DeviceRequest& request,
 
 NiDX9Renderer::~NiDX9Renderer()
 {
+#if defined(_M_IX86)
+    FnvPrecache::Purge(m_prepack);
+#endif
     // Managers must go before the device and before the counted target.
     if (m_nativeDevice->servicesStarted)
     {

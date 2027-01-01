@@ -32,6 +32,7 @@ def fixture():
         method(renderer, 'void NiDX9LightManager::SetState('),
         method(console, 'void __stdcall ReleaseRefCountedNode('),
         console[console.index('struct Dev74 {'):console.index('// If HandleDeviceLost is true,')],
+        'struct NiDX9Renderer; namespace FnvPrecache { void Perform(NiDX9Renderer*); }',
         legacy,
         '#include "NiDX9ImplicitBufferData.h"\n#include "NiDX9ImplicitDepthStencilBufferData.h"',
         '#include "fnv_dx9_pixel_format.h"\n#include <utility>',
@@ -97,7 +98,7 @@ static HRESULT __stdcall begin(void* self)
 }
 
 bool Rend74::HandleDeviceLost() { return ready; }
-void Rend74::NiDX9Renderer_PerformPrecache() { assert(!lights->cached); ++precaches; }
+void FnvPrecache::Perform(NiDX9Renderer*) { assert(!lights->cached); ++precaches; }
 struct RecordedGroup {
     NiDX92DBufferData* buffers[4];
     unsigned vf41() { return 4; }

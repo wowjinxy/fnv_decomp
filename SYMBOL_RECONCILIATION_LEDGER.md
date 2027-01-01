@@ -19435,3 +19435,31 @@ the topic-info, topic and quest field reads on DialogueItem.
   rendered game. E74120 precache still needs a shared queue and owner;
   E736B0 device restoration is separate. The game does not link.
   Link log SHA256: 8678f8e6beb6958444055e15ee30c4be8d0b9281050011e2f5e7263270ecbac3.
+
+### 2027-01-01: Win32 DX9 prepack map and pre-scene flush (vap395)
+
+- Moved E74120 out of the terrain variant. The native BeginScene,
+  console, two distant object calls, terrain chunk, facegen, tree and
+  land now share one flush. E72980/E72AA0 prepend stream records in
+  the renderer's +610 map. E754BC/E75BCA: 37 buckets, pooled nodes,
+  separately owned 0x24-byte work records; shutdown discards work.
+- Preserve renderer then precache lock order, one range lock per
+  nonzero key, declaration slot 43 then fixed upload fallback, index
+  counts for primitives 4/5 and strip lengths, zero-key prepare on
+  stream zero, and RemoveAll before reverse-order flag cleanup.
+  Fixed an initial duplicate by declaring the constructor specialization
+  before either renderer unit can instantiate its own map constructor.
+- Rebuilt 708/712/738/911/932/1021/1023/1322. Strict Win32 105,693 ->
+  105,676 unresolved (-17), 131,742 -> 131,724 mentions, no new or
+  increased names, zero duplicates. Six-step startup unchanged at 255
+  (5,311 sections): E74120 was behind virtual dispatch. CRT
+  10,926/6,925/4,001 and 212 descriptors verified. No library members
+  changed: Gamebryo 16 stays 0/0; shader, 8, 8+16 probes unchanged at
+  3,247/5,006/4,865 unresolved with zero duplicates.
+- /Od and /O2 queue tests cover collision, reuse, purge, independent
+  stream records, locks and offsets, byte output, index counts and
+  deferred dirty flags. Recording device and callbacks isolate packet
+  preparation and notification, not a game run. The full game still
+  does not link. Next: E736B0 lost-device restoration and the real
+  packet callbacks left in the console object.
+  Link log SHA256: bc25bd085c5b6e8333d928c47d3c32c51a0c7376ee1206e2e405cfdffbf5a5ed.

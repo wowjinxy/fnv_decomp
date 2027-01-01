@@ -38,6 +38,10 @@ def run(tree=None):
         method(source(CONSOLE + 'niconsolevbmanager.cpp'), 'void __stdcall CopyStridedElements('),
         'namespace BSStageState { unsigned maxBlendStages = 2; }',
         '#include "fnv_win32_vertex_upload.inl"',
+        '#include "fnv_native_pointer_pool.inl"',
+        '#include "fnv_native_dx9_index_buffers.inl"',
+        '#include "fnv_win32_precache.inl"',
+        '#include "fnv_win32_precache_upload.inl"',
         '#define FNV_TEST_FIXED_VERTEX',
         '#include "declaration_smoke.inl"',
     ])

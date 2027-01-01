@@ -1,4 +1,4 @@
-"""Win32 E6DA60 and E74120 share the same fixed-function vertex fallback."""
+"""Win32 E6DA60 fixed-function vertex fallback and packet readiness."""
 from x86_doors import block, edit
 from x86_geometry_groups import CONSOLE, DX
 
@@ -35,23 +35,9 @@ def vertex_upload(text, path):
         return ('#include <windows.h>\n#include "nigeometrybufferdata.h"\n'
                 + head + '#include "fnv_win32_vertex_upload.inl"\n')
     if path == TERRAIN:
-        text = block(text, 'class S_00e8c0d0\n', 'class Helper_00e8f200', '')
-        text = edit(text, 'S_00e8c0d0* helper8bc;', 'NiDX9VertexBufferManager* helper8bc;')
-        text = edit(text, 'unsigned int base = helper8bc->NiDX9VertexBufferManager_LockVB(vb, lo, hi - lo, fl);',
-                    'char* base = helper8bc->LockVB(static_cast<IDirect3DVertexBuffer9*>(vb), lo, hi - lo, fl);')
-        text = edit(text, 'unsigned int offset = sub->firstByte + base;', 'char* offset = base + sub->firstByte;')
-        text = edit(text, 'unsigned int p7, int p8, int p9);', 'char* p7, int p8, int p9);')
-        text = edit(text, 'helper8bc->FUN_00e8c0d0(sub->buffer);',
-                    'helper8bc->UnlockVB(static_cast<IDirect3DVertexBuffer9*>(sub->buffer));')
-        text = block(text, '                        if (it->unk08)\n', '                    }\n                    if (it->unk1c', '''                        auto* data = reinterpret_cast<NiGeometryData*>(it->unk00);
-                        auto* skin = static_cast<NiSkinInstance*>(it->unk04);
-                        auto* chip = reinterpret_cast<NiVBChip*>(sub);
-                        if (it->unk08)
-                            FnvVertexUpload::PackSkinned(helper8bc, data, skin, it->unk08, 0xfff, chip, offset);
-                        else
-                            FnvVertexUpload::Pack(helper8bc, data, skin, 0xfff, chip, offset);
-''')
-        return HEADER + text
+        # E74120 now belongs to the renderer, not the terrain variant.
+        return block(text, 'extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(void* lpCriticalSection);',
+                     'namespace fnv_00b61370 {', '')
     if path != CONSOLE + '.cpp':
         return text
     text = edit(text, '    const char* entry;\n    unsigned int count;\n    unsigned int rowsStored;',
