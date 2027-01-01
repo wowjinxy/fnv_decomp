@@ -86,6 +86,7 @@ from x86_water_settings import water_settings
 from x86_water_defaults import water_defaults
 from x86_water_system import water_system
 from x86_water_startup import water_startup
+from x86_water_display import water_display
 from x86_collision_triangles import collision_triangles
 from x86_system_callback import system_callback
 from x86_file_cache import file_cache
@@ -2149,6 +2150,7 @@ def port_source(source, relative, arch='x64'):
         result = water_defaults(result, relative)
         result = water_system(result, relative)
         result = water_startup(result, relative)
+        result = water_display(result, relative)
         result = sequence_helper(result, relative)
         result = text_keys(result, relative)
         result = light_types(result, relative)

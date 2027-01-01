@@ -18595,3 +18595,26 @@ the topic-info, topic and quest field reads on DialogueItem.
   reached at depth six (20 disable, 10 display, all 1139-teswater).
   No executable yet. Next: list traversal and water-node visibility.
   Link log SHA256: 59b37fe82d024ee0f6ce302478e74633187472bab90cb8534e7ff9a26993935c.
+
+### 2026-12-31: Win32 water display and traversal (vap363b)
+
+* 4E6370 visits +3C zones and +24 references. Save both next
+  positions before work. For LOD, 7AF430 -> 4E32C0 -> 452460 checks
+  base+48 & 08000000. Inverse reads the node via +1D0, reads
+  app-culled (456610 -> 456630), then fetches a node again for
+  450F90. Preserve the separate normal branch and other flag bits.
+* 32 compiled calls to the two pointer-list types. GetHeadPos (559450)
+  and Get (6317A0) match PC bytes, GetNextPos (7B52D0) differs in stack
+  slots only. 4E3520 also advances a reference list, not inline groups.
+  4E6620 borrows both lists; 4E699B resets 4E21B0's counter. 4E697F
+  calls BSSoundHandle::Release (AD8D10), not only Clear (4188D0).
+* Win32 /Od and /O2 water display, startup, paths, root and audio
+  queue passed. Tested all eight flag combinations, empty groups, node
+  replacement, mutation during iteration, null advance, borrowed item
+  address, and release queue behavior. Not a rendering test.
+* Strict vs vap362: 3,020 inputs, 106,608 unresolved (-17, none added
+  or increased), 133,866 mentions, zero duplicates. Startup 332 -> 318
+  (-14, none added). CRT checks and Gamebryo 14 passed. No members
+  changed in 22 libraries; probes 8/22 at 5,049/4,941, zero duplicates.
+  No executable yet. Next: renderer and effect ownership in 4E6620.
+  Link log SHA256: 35c91a6e80afc262ee9d0af2f5d29743465d1ee42b0f58c0d52b57f6c219a97d.
