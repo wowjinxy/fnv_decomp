@@ -78,9 +78,7 @@ static void CheckFormats() {
     }
     assert(!node && previous == g_adapterFormats.m_pkTail);
 }
-namespace fnv_00e91dc0 {
-void NiD3DShaderDeclaration__SDMInit() {}
-}
+void NiD3DShaderDeclaration__SDMInit() { assert(DAT_0126fa00); }
 void NiD3DRenderStateGroup_InitializePools() { assert(DAT_0126fa00); CheckFormats(); }
 void NiD3DTextureStageGroup_InitializePools() {}
 void NiD3DShader_InitializePools() {}

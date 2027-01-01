@@ -18919,3 +18919,32 @@ the topic-info, topic and quest field reads on DialogueItem.
   at 5,028/4,921; 255 combinations without duplicates. Game not runnable.
   Next: E7A860 shader declaration registration, bucket table and teardown.
   Link log SHA256: a18cda336270577ad0d5877d5847c34bf8338d94a570c62bb5a795cb4eb6139b.
+
+### 2027-01-01: Win32 shader packing registration and shutdown (vap377)
+
+* E91E05/E91D2B now call E7A860/E7A6A0 with one C++ owner. Restored
+  0126F550's primitive array of 18 entries, 38 callback slots per entry,
+  the 17 declaration widths, E7A760's size check and the two allocator
+  paths. Shared the A90180 resizing code with the system descriptor.
+  Shutdown frees entries in order and leaves the pointer slot alone;
+  the E91C80 caller owns the shutdown guard.
+* Checked PC E78560's four jump tables, E7A200's 30h-byte parameter
+  record, and the native relocations. Use all 29 existing packers through
+  typed reference adapters plus the real E7CD40 zero-byte result.
+  Color 5/9 are the same E78880. Replaced the packers' incorrect EC61C0
+  imports and restored EC44D0 overlap semantics in E78E30.
+* /Od and /O2: two full table cycles with recording allocators, all 684
+  slots compared, 274 registered callbacks exercised on null input,
+  geometry remap, drop/pad floats, separate 12/16 skin sizes, byte,
+  short and ARGB results and teardown checked. Display descriptors,
+  shader creators/levels and checkerboard tests passed both modes.
+  Not a full draw or validation of every non-null data conversion;
+  additional geometry channels remain separate dependencies.
+* Five compiled units. Strict 3,020-input link vs vap376: unresolved
+  106,248 -> 106,208, mentions 133,335 -> 133,294, six-step startup
+  stops 270 -> 268, zero duplicates, no additions or count increases.
+  CRT 10,926/6,925/4,001 and 206 RTTI checks passed. Independent Gamebryo
+  (14) 0/0; no affected archive members; unchanged 8/22 probes 5,028/4,921,
+  255 duplicate-free combinations. Full game still does not link.
+  Next: AA0390 shader factory base and the E92CF0 constructor.
+  Link log SHA256: 4f22e28d002bc170e7db258239dc6f20f1068ce4005cf5b0edb50f6d48f4547a.

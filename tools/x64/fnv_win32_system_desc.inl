@@ -18,28 +18,7 @@ template<> FnvAdapterDesc** NiTMallocInterface<FnvAdapterDesc*>::Allocate(unsign
 template<> void NiTMallocInterface<FnvModeDesc*>::Deallocate(FnvModeDesc** p) { _NiFree_00aa10f0(p); }
 template<> void NiTMallocInterface<FnvAdapterDesc*>::Deallocate(FnvAdapterDesc** p) { _NiFree_00aa10f0(p); }
 
-// A90180: resize the table, not the pointed-to objects. E7BBF0
-// preallocates one slot per adapter and E7B7D0 grows by 16 modes.
-template<class T>
-static void ResizeSlots(NiTArray<T*, NiTMallocInterface<T*>>& a, unsigned n)
-{
-    if (n == a.m_usMaxSize)
-        return;
-    if (n < a.m_usSize) {
-        for (unsigned i = n; i < a.m_usSize; ++i)
-            if (a.m_pBase[i]) {
-                a.m_pBase[i] = nullptr;
-                --a.m_usESize;
-            }
-        a.m_usSize = static_cast<unsigned short>(n);
-    }
-    auto** old = a.m_pBase;
-    a.m_usMaxSize = static_cast<unsigned short>(n);
-    a.m_pBase = n ? NiTMallocInterface<T*>::Allocate(a.m_usMaxSize) : nullptr;
-    for (unsigned i = 0; i < a.m_usMaxSize; ++i)
-        a.m_pBase[i] = i < a.m_usSize ? old[i] : nullptr;
-    NiTMallocInterface<T*>::Deallocate(old);
-}
+#include "fnv_win32_resize_slots.h"
 
 template<> void NiTArray<FnvModeDesc*, NiTMallocInterface<FnvModeDesc*>>::SetSize(unsigned n)
 {
