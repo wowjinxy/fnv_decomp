@@ -8,6 +8,9 @@
 #include "fnv_dx9_pixel_format.h"
 #include <memory>
 #include <utility>
+#if defined(_M_IX86)
+#include "fnv_win32_target_cache.inl"
+#endif
 
 namespace FnvStartup {
 NiRenderTargetGroup* CreateDefaultRenderTargetGroup(const NativeRenderDevice&, ImplicitRenderTargets&&);
@@ -107,15 +110,31 @@ void NiDX92DBufferData::ReleaseReferences()
 
 bool NiDX92DBufferData::SetRenderTarget(IDirect3DDevice9* device, unsigned target)
 {
+#if defined(_M_IX86)
+    return FnvTargetBinding::SetColor(device, target, m_pkSurface, m_pkMSAASurface);
+#else
     // 0x00e7cd50 chooses the separate MSAA surface if one exists.
     // The driver knows the device's actual limit/current bindings.
     auto* surface = m_pkMSAASurface ? m_pkMSAASurface : m_pkSurface;
     return m_pkSurface && SUCCEEDED(device->SetRenderTarget(target, surface));
+#endif
 }
 
 bool NiDX9DepthStencilBufferData::SetDepthTarget(IDirect3DDevice9* device)
 {
+#if defined(_M_IX86)
+    if (!m_pkSurface)
+        return false;
+    auto& current = FnvTargetBinding::bound.depth;
+    if (current != m_pkSurface) {
+        if (FAILED(device->SetDepthStencilSurface(m_pkSurface)))
+            return false;
+        current = m_pkSurface;
+    }
+    return true;
+#else
     return m_pkSurface && SUCCEEDED(device->SetDepthStencilSurface(m_pkSurface)); // 0x00e7cdb0
+#endif
 }
 
 bool NiDX9ImplicitBufferData::CanDisplayFrame() { return true; }
@@ -132,28 +151,56 @@ void NiDX9ImplicitBufferData::ReleaseReferences()
 
 bool NiDX9ImplicitBufferData::Recreate(IDirect3DDevice9* device)
 {
+    D3DSURFACE_DESC desc{};
+#if defined(_M_IX86)
+    // E7D0A0 keeps the new device reference even if acquisition fails.
+    if (m_pkSurface)
+        Shutdown();
+    FnvTargetBinding::bound.InvalidatePrimary();
+    ReleaseDX9(m_pkD3DDevice9);
+    m_pkD3DDevice9 = device;
+    device->AddRef();
+    if (FAILED(device->GetRenderTarget(0, &m_pkSurface)))
+        return false;
+    if (FAILED(m_pkSurface->GetDesc(&desc))) {
+        ReleaseDX9(m_pkSurface);
+        return false;
+    }
+#else
     device->AddRef();
     ReleaseReferences();
     m_pkD3DDevice9 = device;
-    D3DSURFACE_DESC desc{};
     if (FAILED(device->GetRenderTarget(0, &m_pkSurface)) || FAILED(m_pkSurface->GetDesc(&desc)))
     {
         ReleaseReferences();
         return false;
     }
+#endif
     DescribeImplicitSurface(*this, desc);
     return true;
 }
 
 bool NiDX9ImplicitDepthStencilBufferData::Recreate(IDirect3DDevice9* device)
 {
-    ReleaseReferences();
     D3DSURFACE_DESC desc{};
+#if defined(_M_IX86)
+    // E7CE30 does not own a device reference or invalidate color bindings.
+    if (m_pkSurface)
+        Shutdown();
+    if (FAILED(device->GetDepthStencilSurface(&m_pkSurface)))
+        return false;
+    if (FAILED(m_pkSurface->GetDesc(&desc))) {
+        ReleaseDX9(m_pkSurface);
+        return false;
+    }
+#else
+    ReleaseReferences();
     if (FAILED(device->GetDepthStencilSurface(&m_pkSurface)) || FAILED(m_pkSurface->GetDesc(&desc)))
     {
         ReleaseReferences();
         return false;
     }
+#endif
     DescribeImplicitSurface(*this, desc);
     return true;
 }
@@ -164,15 +211,33 @@ NiDX9ImplicitBufferData* NiDX9ImplicitBufferData::Create(IDirect3DDevice9* devic
     auto data = std::make_unique<NiDX9ImplicitBufferData>();
     data->m_kD3DPresentParams = present;
     data->m_pkBuffer = buffer;
+#if defined(_M_IX86)
+    // E7D6B0 creates without E7D0A0's invalidation of existing bindings.
+    device->AddRef();
+    data->m_pkD3DDevice9 = device;
+    D3DSURFACE_DESC desc{};
+    if (FAILED(device->GetRenderTarget(0, &data->m_pkSurface)) ||
+        FAILED(data->m_pkSurface->GetDesc(&desc)))
+        return nullptr;
+    DescribeImplicitSurface(*data, desc);
+    if (!FnvTargetBinding::bound.limit) {
+        auto* renderer = NiRenderer::ms_pRenderer;
+        const unsigned limit = renderer->GetMaxBuffersPerRenderTargetGroup();
+        FnvTargetBinding::bound.Initialize(limit, renderer->GetIndependentBufferBitDepths());
+    }
+#else
     if (!data->Recreate(device))
         return nullptr;
+#endif
     if (buffer)
         buffer->SetRendererData(data.get());
     else
     {
+#if !defined(_M_IX86)
         D3DSURFACE_DESC desc{};
         if (FAILED(data->m_pkSurface->GetDesc(&desc)))
             return nullptr;
+#endif
         buffer = Ni2DBuffer::Create(desc.Width, desc.Height, data.get());
         if (!buffer)
             return nullptr;
@@ -199,6 +264,9 @@ NiDX9ImplicitDepthStencilBufferData* NiDX9ImplicitDepthStencilBufferData::Create
         data->m_pkBuffer = buffer;
     }
     buffer->SetRendererData(data.get());
+#if defined(_M_IX86)
+    FnvTargetBinding::bound.depth = data->m_pkSurface;
+#endif
     return data.release();
 }
 
@@ -219,6 +287,10 @@ NiRenderTargetGroup* FnvStartup::CreateDefaultRenderTargetGroup(const NativeRend
     if (!color)
         return nullptr;
     group->SetColorBuffer(color, 0);
+#if defined(_M_IX86)
+    FnvTargetBinding::bound.Initialize(device.caps.NumSimultaneousRTs,
+        (device.caps.PrimitiveMiscCaps & D3DPMISCCAPS_MRTINDEPENDENTBITDEPTHS) != 0);
+#endif
     if (acquired.Depth())
     {
         auto* depth = AttachImplicitSurface<NiDepthStencilBuffer>(new NiDX9ImplicitDepthStencilBufferData,
@@ -226,6 +298,9 @@ NiRenderTargetGroup* FnvStartup::CreateDefaultRenderTargetGroup(const NativeRend
         if (!depth)
             return nullptr;
         group->SetDepthStencilBuffer(depth);
+#if defined(_M_IX86)
+        FnvTargetBinding::bound.depth = acquired.Depth();
+#endif
     }
     return group.release();
 }

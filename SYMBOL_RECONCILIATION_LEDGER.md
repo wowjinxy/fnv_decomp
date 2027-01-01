@@ -19512,3 +19512,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: E736B0 and its render-target cache; follow
   B97A80/B97690 separately for the image-space lifetime.
   Link log SHA256: 15d25220e4321bae31f5945d0ef83cf78d2aa869e72f9eb40bf173d994272363.
+
+### 2027-01-01: Win32 render-target binding and clear (vap398)
+
+- Connected NiDX9Renderer slots 98 (E6F310) and 101 (E6EEA0), including
+  the Y-flipped clear rectangle, depth/stencil flag conversion, default
+  fallback and borrowed on-screen group. E7CC50..E7CE10 use one borrowed
+  cache. Preserve the PC distinction between a failed color unbind and a
+  failed depth unbind. E7D0A0 retains the device on failed reacquisition;
+  E7CE30 owns no device reference. No x64 result inferred.
+- Rebuilt 911/1322/1326/2891. Checked vtable entries and virtual call
+  offsets, no remaining imports of replaced bodies across 3,020 inputs.
+  Fresh generator comparison and /Od + /O2 regression checks include
+  simulated acquisition, description and bind failures. Hidden-window
+  D3D9 and 9Ex: all 4,096 pixels matched in both modes. Separate native
+  color/depth, default view, reset, VB/IB and texture smoke passed.
+  This verifies clear/readback, not a game frame or full lost-device reset.
+- Strict Win32 105,639 -> 105,621 unresolved (-18), 131,685 -> 131,667
+  mentions, no additions or increases, zero duplicates. Six-step startup
+  unchanged at 255 (5,321 sections). CRT 10,926/6,925/4,001 and 212
+  descriptors verified. No modular member changed: shader, 8 and 8+16
+  stay at 3,236/4,995/4,854 with zero duplicates. Gamebryo 16 stays 0/0.
+  Still LNK1120. Next: E7CEC0/E7CF00 additional depth registry and
+  E736B0 lost-device traversal.
+  Link log SHA256: 87c5a52f4bd165c2e23f20cdabf5332aba71198a67fb7e0d653d5c2f3ab29b4e.
