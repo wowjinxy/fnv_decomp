@@ -18571,3 +18571,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers (-1 CreateWorldWater, none added). No executable yet.
   Next: 45A600 placeable noise preload and 872570 device reset.
   Link log SHA256: 3d8086b754acd1bc8fe5b6fec75c14e86788a41c027640c2ba0efade2e5034b0.
+
+### 2026-12-31: Win32 placeable water preload and device reset (vap362)
+
+* Main_InitTES 86D2DB calls 45A600. Enter context 29, read the water
+  system without a null gate, skip the list for per-world noise, walk
+  TESDataHandler+130 and create textures only for nonempty names.
+  5800C0 and 57EE5A assign/clear the NiPointer at TESWaterForm+17C.
+* Restore 87272D's three TES water reads: test the system and enabled
+  byte, disable(true, false), then read the system again before enabling.
+  4E65D0 / 4E6620 / 5D2A40 share 01189624 (initial 1). Keep 011AD86E
+  separate and query bUseWater before DisplayWater(true, false, false).
+  Rebuilt nine units. COFF confirms both startup calls, three reads and
+  the enable/disable calls in 4E4730, 4E4C80, 4E5140, 4E5370.
+* /Od and /O2: startup, world noise, water paths, root and system
+  passed. Texture loading, display and disable observed at fixture
+  boundaries; this does not exercise a real device reset. CRT checks
+  passed. No changed units among 22 providers; Gamebryo 14 clean and
+  8/22 probes unchanged at 5,049/4,941, zero duplicates.
+* Strict vs vap361b: 3,020 objects, 106,625 unresolved (-16, none
+  added or increased), 133,883 mentions and zero duplicates. Startup
+  304 -> 332: two resolved and 30 existing unresolved names newly
+  reached at depth six (20 disable, 10 display, all 1139-teswater).
+  No executable yet. Next: list traversal and water-node visibility.
+  Link log SHA256: 59b37fe82d024ee0f6ce302478e74633187472bab90cb8534e7ff9a26993935c.

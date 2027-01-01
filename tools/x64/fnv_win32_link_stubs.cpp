@@ -16,7 +16,6 @@ class TESObjectREFR;
 namespace FnvStartup {
 void CreateWorldSaveServices() { std::abort(); }
 void ShutdownWorld(TES&) { std::abort(); }
-void ReinitializeWaterForDeviceReset() { std::abort(); }
 }
 
 namespace FnvReferenceRuntime {
