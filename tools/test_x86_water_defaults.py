@@ -13,10 +13,10 @@ def run():
     assert 'DAT_01200024 = ::LinearInterpolate(-0.5f, 0.5f, ' in water
     assert 'NiPoint2 DAT_011f4980;' in source(POINT)
     shared = obj[obj.index('NiColorA DAT_011ff3b8,'):obj.index('int DAT_011c7a44;')]
-    ctor = method(obj, 'FUN_004e1650::FUN_004e1650()')
+    ctor = method(obj, 'TESWaterSystem::TESWaterSystem()')
     colours = ctor[ctor.index('    DAT_011ff3b8 ='):ctor.index('    m30 = 0;')]
     name = ctor[ctor.index('    kPoint28 ='):ctor.index('    m48 = 0;')]
-    dtor = method(obj, 'FUN_004e19c0::~FUN_004e19c0()')
+    dtor = method(obj, 'TESWaterSystem::~TESWaterSystem()')
     release = dtor[dtor.index('    ::delete DAT_011c7a54;'):]
     check('water_defaults', '\n'.join([r'''
 #include <cassert>
@@ -38,11 +38,11 @@ int main()
     for (int j = 0; j < 2; ++j) {
         NiPoint2 kPoint28;
         kPoint28.x = kPoint28.y = 5;
-        int m00 = 3;
+        int m_uiPathPointIndex = 3;
         DAT_011c7a3c = 7;
         auto handle = NiGlobalStringTable::AddString("WATER");
 ''', colours, name, r'''
-        assert(!m00 && !DAT_011c7a3c && !kPoint28.x && !kPoint28.y);
+        assert(!m_uiPathPointIndex && !DAT_011c7a3c && !kPoint28.x && !kPoint28.y);
         auto& a = DAT_011ff3b8;
         auto& b = DAT_011ff3c8;
         auto& c = DAT_011ff3d8;

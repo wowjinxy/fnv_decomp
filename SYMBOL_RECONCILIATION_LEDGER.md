@@ -18545,3 +18545,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   startup blockers. No executable yet. Next: 4E1650 maps, zone list
   and sound handle, then restore the factory at the 450C50 call site.
   Link log SHA256: 372fd00194687e6e32b0eada9699eebd5d80ebb3f5db31bfb91a34f88b372b27.
+
+### 2026-12-31: Win32 world water factory, containers and teardown (vap361b)
+
+* 450C50 uses ordinary new(0xA0) and 4E1650. Restore this path on
+  TES::InitializeWater, remove the diagnostic factory abort and the
+  alternate staging constructor. 45088A -> 450D00 destroys the water
+  system (450D50 -> 4E19C0, 401030) before clearing TES+64.
+* Seven smart pointers (+1C noise), +3C zone list, four 37-bucket
+  pointer maps (010231F4/01023214/01023234), +8C BSSoundHandle.
+  The four global lists are 12 bytes each, not four. 4E19C0 and
+  4ED489 return actual targets via 4A0EA0 / B6DA10, not names.
+  Rebuilt nine units. The other AnimIdle instantiations remain provided
+  by 846 and 2726. Factory allocation and all direct ctor/dtor calls
+  resolve. Renderer work inside 4E6620 still has unresolved references.
+* /Od and /O2 Win32 tests passed: native allocator/pool, containers,
+  defaults, root, texture path, world noise and factory/free cycles.
+  The isolated lifetime test observes scene, texture and disable calls
+  at test boundaries; not an in-game render or shutdown test.
+  CRT ownership, callback relocations and runtime passed. No change to
+  22 library inputs; Gamebryo 14 clean, 8/22 still 5,049/4,941 and
+  duplicate-free.
+* Strict vs vap360: 3,020 objects, 106,641 unresolved (-46, none
+  added or increased), 133,900 mentions, zero duplicates, 304 startup
+  blockers (-1 CreateWorldWater, none added). No executable yet.
+  Next: 45A600 placeable noise preload and 872570 device reset.
+  Link log SHA256: 3d8086b754acd1bc8fe5b6fec75c14e86788a41c027640c2ba0efade2e5034b0.
