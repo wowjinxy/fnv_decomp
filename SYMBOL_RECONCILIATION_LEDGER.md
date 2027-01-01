@@ -18867,3 +18867,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still no game image. Next: NiMain shader constant map init/shutdown
   A9C2A0/A9FDA0, distinct from the A9BA80 attribute registration.
   Link log SHA256: 03d86c49a01fcfcea5fb93ba972548cc7885bda692e69c85ba327ced4d93cd11.
+
+### 2027-01-01: Win32 shader mapping startup and shutdown (vap375)
+
+* A9C2A0/A9FDA0 are the two NiShaderConstantMap name tables, not the
+  A9BA80 attribute setup. Verified PC names, order and IDs of all 136+25
+  entries (20 inline IDs, then A9BDA0), both allocation sites and
+  011F6024/28/2C/30. Gave the map one owner for its pointers and counts.
+  NiMain now calls that owner at init and shutdown. Removed the second
+  view of the same arrays, not the adjacent scratch records.
+* Recompiled three units; checked both NiMain call relocations, member
+  definitions, vector destructor and game memory manager deallocation.
+  Win32 /Od and /O2 fixed-string tests ran two cycles with 157 distinct
+  native strings, checked all 161 mappings, shared-handle lifetime, array
+  cookie addresses, 25 before 136, pointer clearing, retained counts,
+  repeat shutdown and zero live strings after purge. Test recorded the
+  two array allocations rather than constructing a renderer.
+* Strict 3,020-input link vs vap374: 106,317 -> 106,306 unresolved,
+  133,420 -> 133,408 mentions, 273 -> 271 depth-six startup stops;
+  no additions or increases, zero duplicates. CRT 10,926/6,925/4,001
+  and 205 RTTI checks passed. Gamebryo (14) 0/0, no affected archive
+  members, unchanged 8/22 probes 5,028/4,921, 255 combinations without
+  duplicates. Not a runnable game. Next: distinguish the A4DA20 manager
+  and its 37-bucket map from the incomplete local time-controller view.
+  Link log SHA256: 0c616435963ffb778d16189b1d4ea471d91ec295f6b0dfea9364bea2f46f04a9.

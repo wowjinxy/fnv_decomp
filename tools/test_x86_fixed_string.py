@@ -63,6 +63,75 @@ void CheckTags() {
     return '\n'.join(parts)
 
 
+def shader_tables(header, shader):
+    import hashlib
+    import json
+    import re
+
+    # A9C2A0: first 20 inline IDs, then A9BDA0 constructor arguments.
+    entries = re.findall(r'ShaderConstantMapEntry\((\d+), NiFixedString\("([^"]+)"\)\)', shader)
+    assert len(entries) == 161
+    assert hashlib.sha256(json.dumps(entries, separators=(',', ':')).encode()).hexdigest() == (
+        '169d6bcc266ec7fd29d864e809b6b6b14e72d4a47cc92bc355d8fb332d22f6be')
+    sdm = source(MAIN + 'nimainsdm.cpp')
+    assert sdm.count('NiShaderConstantMap::InitializeNames();') == 1
+    assert sdm.count('NiShaderConstantMap::ShutdownNames();') == 1
+    assert 'DestroyPairArrays' not in source(STAGING) + sdm
+    text = 'struct NiShaderConstantMap {\n' + definition(header, '    class ShaderConstantMapEntry') + ';\n'
+    text += header[header.index('    static void InitializeNames();'):header.index('    NiGPUProgram__ProgramType m_eProgramType')]
+    text += r'''};
+using Map = NiShaderConstantMap;
+static char* sharedName;
+struct ArrayAllocator {
+    void* raw[2];
+    unsigned allocations, frees;
+    void* Allocate(size_t size) {
+        assert(allocations < 2 && size == 4 + 8 * (allocations ? 25 : 136));
+        return raw[allocations++] = malloc(size);
+    }
+    void Deallocate(void* p) {
+        assert(frees < 2 && p == raw[1-frees]);
+        assert(Map::ms_pkShaderConstantMap && bool(Map::ms_pkConstantMap) == !frees);
+        assert(StringRecord(sharedName)->refs == 1 - (int)frees);
+        ++frees;
+        free(p);
+    }
+} g_memoryManager;
+'''
+    text += shader[shader.index('inline unsigned int NiAtomicIncrement('):
+                   shader.index('inline NiFixedString::NiFixedString()')]
+    text += shader[shader.index('inline NiFixedString& NiFixedString::operator=(const NiFixedString& text)'):
+                   shader.index('extern "C" int strcpy_s')]
+    text += shader[shader.index('// PC 011F6024/28'):shader.index('// Copies key into name,')]
+    text += 'static const struct { unsigned id; const char* name; } expected[] = {\n'
+    text += ''.join(f'    {{{id_}, "{name}"}},\n' for id_, name in entries)
+    return text + r'''};
+void CheckShaderNames() {
+    for(int cycle=0;cycle<2;++cycle) {
+        g_memoryManager = {};
+        Map::InitializeNames();
+        assert(live == 157 && g_memoryManager.allocations == 2 && !g_memoryManager.frees);
+        assert(Map::ms_uiShaderConstantMapEntryCount == 136 && Map::ms_uiConstantMapEntryCount == 25);
+        for (unsigned i=0; i<161; ++i) {
+            auto& entry = i<136 ? Map::ms_pkShaderConstantMap[i] : Map::ms_pkConstantMap[i-136];
+            assert(entry.m_uiConstantID == expected[i].id);
+            assert(!strcmp(entry.m_kConstantName.m_kHandle, expected[i].name));
+        }
+        sharedName = Map::ms_pkShaderConstantMap[0].m_kConstantName.m_kHandle;
+        assert(sharedName == Map::ms_pkConstantMap[0].m_kConstantName.m_kHandle);
+        assert(StringRecord(sharedName)->refs == 2);
+        Map::ShutdownNames();
+        assert(!Map::ms_pkShaderConstantMap && !Map::ms_pkConstantMap);
+        assert(Map::ms_uiShaderConstantMapEntryCount == 136 && Map::ms_uiConstantMapEntryCount == 25);
+        Map::ShutdownNames();
+        assert(g_memoryManager.frees == 2);
+        NiGlobalStringTable_FreeUnusedStrings();
+        assert(!live);
+    }
+}
+'''
+
+
 def run():
     cl, env = find_msvc('x86')
 
@@ -131,16 +200,12 @@ protected:
         assert 'Pair::Pair()' not in source(SKIN)
         assert 'ms_uiShaderConstantMapEntryCount = 136;' in shader
         assert 'ms_uiConstantMapEntryCount = 25;' in shader
-        # Keep the real nested entry fields and fixed-string implementation;
-        # no renderer or class-specific array allocator needed for stack arrays.
-        header = native('include/NiShaderConstantMap.h')
-        text += 'struct NiShaderConstantMap {\n' + definition(header, '    class ShaderConstantMapEntry') + ';\n};\n'
-        text += definition(shader, 'NiShaderConstantMap::ShaderConstantMapEntry::ShaderConstantMapEntry()') + '\n'
-        text += definition(shader, 'inline NiShaderConstantMap::ShaderConstantMapEntry::~ShaderConstantMapEntry()') + '\n'
+        text += shader_tables(native('include/NiShaderConstantMap.h'), shader)
         text += definition(source(DICT), 'struct InfoX') + ';\n'
         text += extra_data_tags()
         text += r'''
 int main() {
+    CheckShaderNames();
     CheckTags();
     ActorManagerPacket::NiActorManager__SDMShutdown();
     for (int i = 0; i < 2; ++i) {
@@ -271,7 +336,7 @@ int main() {
             try:
                 subprocess.run([image], cwd=tmp, env=env, check=True, timeout=20)
             finally:
-                release_image(image)
+                release_image(image, timeout=240)
             print(f'Win32 /{opt}: TES tags, texture names, shader entries, dictionary words, fixed string copy, borrow, self-assignment and purge passed')
 
 
