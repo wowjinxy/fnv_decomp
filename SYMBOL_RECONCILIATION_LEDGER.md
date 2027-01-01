@@ -18975,3 +18975,37 @@ the topic-info, topic and quest field reads on DialogueItem.
   game still does not link. Next: derived D3D methods and program directory
   forwarding, checking E92EB0 separately from E91F10.
   Link log SHA256: 8fbfc3fd64ac8cc6aadac8611330e7e4346ac9745bc9435b3de59c63f9c11057.
+
+### 2027-01-01: Win32 D3D program factory, shader names and caches (vap379)
+
+* PC E93AD0/E93E00 and E92EB0/E92EC0 use one 0x1c-byte program
+  factory at 0126FA10. This is neither the D3D shader factory at
+  0126FA0C nor the creator registry at 0126FA14. E81940 now constructs
+  it directly; checked the 28-byte allocation, null branch and diagnostic.
+  The list begins at +8; the two independent pooled string maps at
+  +14h/+18h use 59 buckets and borrow both keys and shader objects.
+* The Win32 wrappers were missing virtual slot 19. Checked PC tables
+  010EF73C/010EF7D4/010EF87C and emitted tables: +4C GetVariableName
+  returns null (A38DE0, ret 4), +50 GetName reads +C, +54 SetName,
+  +6C GetCreator. Pixel and vertex destructors now evict their own
+  entries before releasing handles or names. Kept the x64 path separate.
+* E93960/E93BB0/E93CC0: normalize separators, compare case-insensitively,
+  prepend distinct paths. Single removal unlinks without freeing the
+  path; bulk removal frees remaining strings. Tail nodes use the same
+  pool as head/middle. Implemented D3D factory slots 16-27, forwarding
+  directory operations to the program factory. A63480 takes an object
+  key, not a shader name: retained the existing NiStream native virtual
+  provider, dropped the unreferenced misidentified shader lookup.
+* MSVC Win32 /Od and /O2: program factory with real allocator, directory
+  iteration/removal, same-name vertex and pixel lifetimes, independent
+  cache teardown and repeated shutdown; shader factory slots, creators
+  and creator map. No live device, scene rendering or startup tested.
+* Rebuilt 62 units including 16/106 BSShader members. Strict 3,020-input
+  link vs vap378: unresolved 106,180 -> 106,128; mentions 133,266 ->
+  133,206. No new names or count increases; zero duplicate names, same
+  268 startup blockers. CRT 10,926/6,925/4,001 and 206 descriptors
+  verified. Independent Gamebryo (14) 0/0. BSShader/8/22 unchanged
+  3,269/5,028/4,921; all 255 combinations duplicate-free. Full game
+  still does not link. Next: E92CF0 construction and concrete 010F0CC4
+  table (destruction, slots 2-15 and 28-30) on the startup path.
+  Link log SHA256: 232b84f0e4071a05e1c449033e8278b4751809e6fe292c862d2696a8f7745d17.

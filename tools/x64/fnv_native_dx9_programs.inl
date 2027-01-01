@@ -15,6 +15,9 @@
 #include "NiD3DShaderProgramCreator.h"
 #include "NiShaderConstantMapEntry.h"
 #include "NiRTTI.h"
+#if defined(_M_IX86)
+#include "fnv_win32_program_cache.h"
+#endif
 
 using Microsoft::WRL::ComPtr;
 
@@ -178,7 +181,11 @@ bhkBlendCollisionObject* NiD3DShaderProgram::IsBhkBlendCollisionObject() { retur
 bhkRigidBody* NiD3DShaderProgram::IsBhkRigidBody() { return nullptr; }
 bhkLimitedHingeConstraint* NiD3DShaderProgram::IsBhkLimitedHingeConstraint() { return nullptr; }
 unsigned NiD3DShaderProgram::GetNumberOfVariables() { return 0; } // ASM/base programs have no D3DX table
-char* NiD3DShaderProgram::GetVariableName(unsigned) { return m_pszName; } // PC slot 20: 0x00cc0760
+#if defined(_M_IX86)
+char* NiD3DShaderProgram::GetVariableName(unsigned) { return nullptr; } // +4C: A38DE0, ret 4
+#else
+char* NiD3DShaderProgram::GetVariableName(unsigned) { return m_pszName; }
+#endif
 char* NiD3DShaderProgram::GetName() { return m_pszName; }
 void NiD3DShaderProgram::SetName(char* name)
 {
@@ -260,7 +267,13 @@ NiD3DPixelShader::NiD3DPixelShader(GraphicsRenderer* renderer)
     : NiD3DShaderProgram(static_cast<void*>(renderer), PROGRAM_PIXEL), m_hShader(nullptr) {}
 NiD3DPixelShader::NiD3DPixelShader(NiD3DRenderer* renderer)
     : NiD3DShaderProgram(renderer, PROGRAM_PIXEL), m_hShader(nullptr) {}
-NiD3DPixelShader::~NiD3DPixelShader() { UnloadShader(); }
+NiD3DPixelShader::~NiD3DPixelShader()
+{
+#if defined(_M_IX86)
+    FnvProgramCache::Release(this); // E89970: before the handle and name are released.
+#endif
+    UnloadShader();
+}
 void NiD3DPixelShader::DeleteThis() { delete this; }
 const NiRTTI* NiD3DPixelShader::GetRTTI() const { return &d3dPixelRTTI; }
 IDirect3DPixelShader9* NiD3DPixelShader::NativeShader() const noexcept
@@ -319,6 +332,9 @@ NiD3DVertexShader::NiD3DVertexShader(GraphicsRenderer* renderer)
     : NiD3DVertexShader(static_cast<void*>(renderer)) {}
 NiD3DVertexShader::~NiD3DVertexShader()
 {
+#if defined(_M_IX86)
+    FnvProgramCache::Release(this); // E89B70
+#endif
     UnloadShader();
     SetVertexDeclaration(nullptr);
 }
