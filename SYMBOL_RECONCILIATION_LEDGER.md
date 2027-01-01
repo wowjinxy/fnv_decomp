@@ -18523,3 +18523,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   blockers unchanged. No game image yet. Next: finish the 4E1650
   water container and owned-object dependencies before wiring the factory.
   Link log SHA256: 740d75c7079cbe0407984cb1a0f77d785746595dc6441577ed733128a0774583.
+
+### 2026-12-31: Win32 TES water defaults and interpolation (vap360)
+
+* 4E1650 and 4E19C0 share the four-byte WATER fixed string, created
+  with 401000 / 438170 and released by 4B9900 -> 4381B0 / 401030.
+  Preserve ordinary allocation, release the interned handle, then clear.
+  5D3748 / 5D38F8 / 5D3AA8 write the same three RGBA records. Current
+  water type is shared by 62F310 and 63C470. The zero-initialized
+  two-float source at 011F4980 now lives with NiPoint2.
+* Six calls in 4E8510 and 4E8A00 use fixed -0.5/0.5 and -512/512
+  bounds. The other two in 4E8EC0 keep the variable range and reversed
+  Y. Checked eight relocations to the existing 4B3AB0 implementation.
+* Rebuilt three Win32 units; /Od and /O2 water default, path and root
+  tests passed, including native allocator, interning and repeated release.
+  No lost external consumers; CRT checks passed. No affected members
+  in the 22 libraries; 8/22 unresolved remain 5,049/4,941, zero
+  duplicates. All 14 Gamebryo providers link independently.
+* Strict vs vap359: 3,020 objects, 106,687 unresolved (-20, none
+  added or increased), 133,948 mentions, zero duplicates, same 305
+  startup blockers. No executable yet. Next: 4E1650 maps, zone list
+  and sound handle, then restore the factory at the 450C50 call site.
+  Link log SHA256: 372fd00194687e6e32b0eada9699eebd5d80ebb3f5db31bfb91a34f88b372b27.
