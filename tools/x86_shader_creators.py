@@ -1,7 +1,9 @@
 """Share the PC DX9 shader creator registry between init, cache and shutdown."""
+from x86_doors import edit
 
 CONSOLE = 'src/gamebryo2.2/corelibs/niconsolerenderer/'
 HLSL = CONSOLE + 'niconsolepersistentsrctexturerendererdata.cpp'
+SHADER = CONSOLE + 'nid3dshader.cpp'
 CACHE = CONSOLE + 'nid3dgpuprogramcache.cpp'
 INIT = 'src/staging/blk_00e80000_o2.cpp'
 STOP = 'src/staging/blk_00e80000_o2_rtm_variant.cpp'
@@ -15,6 +17,8 @@ NiD3DShaderProgramCreator* DAT_0126fa54 = nullptr;
 
 
 def shader_creators(text, path):
+    if path == SHADER:
+        return HEADER + text
     if path == INIT:
         for declaration in ('extern FUN_00e91b90_Class* DAT_0126fa54;', 'extern int DAT_0126fa50;',
                             'extern bool DAT_0126fa00;', 'extern const unsigned char DAT_010bc868[];'):
@@ -27,6 +31,7 @@ def shader_creators(text, path):
         text = text.replace('(const char*)DAT_010bc868, p', '"vso", p')
         return HEADER + STORAGE + text
     if path == STOP:
+        text = edit(text, 'extern "C" void __cdecl ResetGlobalString();\n', '')
         for declaration in ('extern unsigned char DAT_0126fa00;', 'extern NiD3DShaderProgramCreator* DAT_0126fa3c;',
                             'extern NiD3DShaderProgramCreator* DAT_0126fa50;',
                             'extern NiD3DShaderProgramCreator* DAT_0126fa54;'):

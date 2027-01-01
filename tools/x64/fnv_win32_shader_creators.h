@@ -11,3 +11,5 @@ extern NiD3DShaderProgramCreator* DAT_0126fa54; // vso/pso
 void __cdecl NiD3DShaderProgramCreatorAsm__SDMInit();
 void __cdecl NiD3DShaderProgramCreatorObj__SDMInit();
 void __cdecl CreateHLSLShaderProgramCreator();
+// E91C95 calls the shader's cache-name release at E80690.
+void __cdecl ResetGlobalString();

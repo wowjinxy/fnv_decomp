@@ -19308,3 +19308,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   unresolved sets (3,265/5,024/4,883) without duplicates. Full link
   still fails. Next: build the concrete error shader with these lifetimes.
   Link log SHA256: b036e4802871e5d6d203490e1906192ccf5086c632e071fe8f0c7da8196ce8c7.
+
+### 2027-01-01: Win32 renderer shutdown cache-name release (vap390)
+
+* E91C95 calls E80690 after clearing the renderer SDM flag and before
+  retiring the HLSL creator. Share the C++ declaration between the Win32
+  caller and the shader owner. No new storage or alias. The shader creator
+  test now links the production cleanup in a separate translation unit
+  with the native fixed-string table. A second holder survives shutdown;
+  its final release and a sweep leave no live entries. Repeated shutdown
+  and texture transforms passed /Od and /O2.
+* Five units rebuilt. 462 named function bodies retained their instruction
+  bytes; the external reference set changed only for ResetGlobalString.
+  Strict 3,020 objects vs vap389: 105,785 -> 105,784 unresolved, 131,855
+  -> 131,854 mentions, 0 duplicates, no added or increased names. Six-step
+  startup trace 261 -> 260 (includes the shutdown callback, not launch
+  proof). CRT 10,926/6,925/4,001 and 211 descriptor checks passed.
+  Gamebryo 16 (0/0), BSShader, Bethesda 8 and 8+16 retained their sets
+  (0/3,265/5,024/4,883), no duplicate names. No module member changed.
+  Full game still does not link. Next: the renderer error shader and the
+  non-owning renderer binding needed during initialization.
+  Link log SHA256: 7e98983d28cf1c413a31ca683344ba8002b4667554fa13a89fc429a54fa85215.

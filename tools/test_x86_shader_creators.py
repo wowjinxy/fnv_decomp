@@ -1,7 +1,7 @@
 """Check native DX9 renderer startup and shutdown with recording subsystem boundaries."""
 from test_x86_actor_stop import source, method
 from test_x86_pair_map import check
-from x86_shader_creators import HLSL, INIT, CACHE, STOP, STORAGE
+from x86_shader_creators import HEADER, HLSL, INIT, CACHE, SHADER, STOP, STORAGE
 
 
 def run():
@@ -9,15 +9,52 @@ def run():
     assert STORAGE in init
     assert 'reinterpret_cast<ShaderFactory8e*>(DAT_0126fa3c)' in source(CACHE)
     ns = init[init.index('namespace fnv_00e91dc0 {'):init.index('}  // namespace fnv_00e91dc0') + 1]
+    stop, shader = source(STOP), source(SHADER)
+    assert HEADER in stop and HEADER in shader and 'extern "C" void __cdecl ResetGlobalString' not in stop
     check('shader_creators', '\n'.join([
         SETUP, STORAGE,
         method(init, 'void __cdecl NiD3DShaderProgramCreatorAsm__SDMInit()'),
         method(init, 'void __cdecl NiD3DShaderProgramCreatorObj__SDMInit()'),
         method(source(HLSL), 'void __cdecl CreateHLSLShaderProgramCreator()'),
         ns,
-        method(source(STOP), 'void __cdecl NiDX9RendererSDM_Shutdown()\n{'),
+        method(stop, 'void __cdecl NiDX9RendererSDM_Shutdown()\n{'),
         TEST,
-    ]))
+    ]), headers=('include/NiFixedString.h', 'include/NiGlobalStringTable.h'), companions=['\n'.join([
+        HEADER, STRINGS,
+        method(source('src/unmapped/nitlargearray.cpp'), 'inline NiFixedString& NiFixedString::operator='),
+        method(shader, 'void ResetGlobalString()\n{'),
+    ])])
+
+
+STRINGS = r'''
+#include <cassert>
+#include <cstdlib>
+#include <intrin.h>
+#include "NiFixedString.h"
+#include "fnv_native_string_table.inl"
+static int live;
+void* _NiMalloc_00aa1070(unsigned n) { ++live; return malloc(n); }
+void _NiFree_00aa10f0(void* p) { --live; free(p); }
+static NiFixedString ShaderCacheName;
+static NiFixedString held;
+void PinCacheName() {
+    assert(!live);
+    ShaderCacheName = NiFixedString("__NDL_SCMData");
+    held = ShaderCacheName;
+    assert(live == 1 && StringRecord(held.m_kHandle)->refs == 2);
+}
+void CheckReleased() {
+    assert(!DAT_0126fa00 && !ShaderCacheName.m_kHandle);
+    assert(held.m_kHandle && !strcmp(held.m_kHandle, "__NDL_SCMData"));
+    assert(StringRecord(held.m_kHandle)->refs == 1);
+}
+void UnpinCacheName() {
+    CheckReleased();
+    held = NiFixedString();
+    NiGlobalStringTable_FreeUnusedStrings();
+    assert(!live);
+}
+'''
 
 
 SETUP = r'''
@@ -84,8 +121,11 @@ void NiD3DTextureStageGroup_InitializePools() {}
 void NiD3DShader_InitializePools() {}
 struct NiD3DShaderFactory { static void _SDMInit() {} };
 struct NiD3DShader { static void _SDMInit() { assert(registrations == 5); ++starts; } };
-void ResetGlobalString() { assert(!DAT_0126fa00); }
+void PinCacheName();
+void CheckReleased();
+void UnpinCacheName();
 void NiD3DShaderProgramFactory_UnregisterShaderCreator(void* p) {
+    CheckReleased();
     assert(!DAT_0126fa00 && retired < 3 && releases == retired);
     auto& slot = *slots[2-retired++];
     assert(slot == p);
@@ -120,6 +160,7 @@ int main() {
         fnv_00e91dc0::NiDX9RendererSDM_Init();
         fnv_00e91dc0::NiDX9RendererSDM_Init();
         assert(DAT_0126fa00 && starts == n + 1 && registrations == 5);
+        PinCacheName();
         auto* slot = FormPointerPool().free;
         AddKeyToList(21);
         AddKeyToList(25);
@@ -129,6 +170,7 @@ int main() {
         auto* tail = g_adapterFormats.m_pkTail;
         NiDX9RendererSDM_Shutdown();
         NiDX9RendererSDM_Shutdown();
+        UnpinCacheName();
         assert(!g_adapterFormats.m_pkHead && !g_adapterFormats.m_pkTail && !g_adapterFormats.m_kItemCount.m_uiCount);
         assert(static_cast<void*>(tail) == FormPointerPool().free);
         auto* freeNode = FormPointerPool().free;
