@@ -166,6 +166,14 @@ MainSceneAccumulators GetMainSceneAccumulators(void* opaque)
              main.acc98.m_pObject}};
 }
 void* MainInstance() noexcept { return nativeMain; }
+#ifdef _M_IX86
+// 004E2190: borrow only the first accumulator, without taking a reference.
+BSShaderAccumulator* DrawWorldAccumulator() noexcept
+{
+    static_assert(offsetof(FUN_0086c160, acc88) == 0x88);
+    return nativeMain->acc88.m_pObject;
+}
+#endif
 void DestroyMain() noexcept {
     delete nativeMain;
     nativeMain = nullptr;

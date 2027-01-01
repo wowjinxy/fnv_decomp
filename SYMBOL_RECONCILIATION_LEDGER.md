@@ -18643,3 +18643,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   instance getters: 011FF370, 011FFFF8, 0120006C). No executable yet.
   Next: reconcile those slots with the three renderer constructors.
   Link log SHA256: 3b680c566f9d7597bacc3d5fbe5e07686691a1c9053d283ed3a9ad811a538561.
+
+### 2026-12-31: Win32 water services and draw accumulator (vap365)
+
+* 4E69D0/4E6A60/4E6A70 borrow the three slots published by B86D29,
+  BA033F and BA16B9 respectively. Constructor owners now supply storage.
+  PC getters match after relocation; 4E69E0/4E6A00/4E6A20/4E6A40
+  setters agree except for call targets and one compiler NOP. Preserve
+  six shader reads, two FFT and two displacement reads in 4E6620.
+  Displacement calls the existing A29680 RET, not the FFT handler.
+* BA15E0 and BA1250 now share the five real ImageSpaceTexture slots.
+  B948F2 allocates BC, not B8. Keep +B8 untouched until the actual store;
+  BA1250 checks +78/+88/+58/+68/+98 before resetting +B8. B94932
+  allocates 74 for the separate displacement effect.
+* 4E1BC0 and 8727D0 use Main+88 through 4E2190, not WaterShader.
+  Keep 4E1DDB's height conversion before the borrow. Check +166/+167
+  flags and +168 integer; restore the shader header's layout checks.
+* /Od and /O2 water cleanup, image texture, world lifetime, display
+  and main readers passed. Simulated a new shader during sound release;
+  only its noise map was released. No in-game rendering or startup claim.
+* Strict vs vap364b: 3,020 inputs, 106,570 unresolved (-21, none
+  added or increased), 133,826 mentions, zero duplicates. Startup
+  311 -> 302 (-9, none added). No surviving callers of withdrawn
+  definitions. CRT and 14-provider Gamebryo checks passed. BSShader
+  rebuilt; probes 8/22 at 5,048/4,940 (-1 each), all 255 combinations
+  duplicate-free. No executable yet. Next: B660D0 accumulator lifetime.
+  Link log SHA256: 6868ac4855748f24aa505a3cdea9330f1925104d8c5695417b4c7a9542dc7b4d.

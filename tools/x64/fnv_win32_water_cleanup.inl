@@ -4,6 +4,7 @@
 #include "BSTextureManager.h"
 #include "fnv_render_cleanup.h"
 #include "fnv_win32_water_globals.h"
+#include "fnv_win32_frame_services.h"
 
 namespace WaterRelease {
 struct Property
@@ -55,7 +56,6 @@ NiAVObject* TESWaterSystem::GetWaterGeometry(TESObjectREFR* ref)
 // @fnv 0x004e6620
 bool TESWaterSystem::DisableWaterSystem(bool release, bool keep)
 {
-    using namespace fnv_004e6620;
     DAT_01189624 = 0;
     DAT_011ad86e = 0;
     if (release)
@@ -95,20 +95,24 @@ bool TESWaterSystem::DisableWaterSystem(bool release, bool keep)
         g_011c7b68 = nullptr;
         WaterRelease::ReturnTarget(g_011c7b64);
         g_011c7b64 = nullptr;
-        if (((WaterService*)WaterShader_GetInstance()))
+        if (WaterShader_GetInstance())
         {
-            ((WaterService*)WaterShader_GetInstance())->AssignMember238(0);
-            ((WaterService*)WaterShader_GetInstance())->WaterShader_SetWaterShaderReflectionTexture(0);
-            ((WaterService*)WaterShader_GetInstance())->SetParam(0);
+            WaterShader_GetInstance()->SetWaterShaderNormalMapTexture(nullptr);
+            WaterShader_GetInstance()->SetWaterShaderReflectionTexture(nullptr);
+            WaterShader_GetInstance()->SetWaterShaderDetailTexture(nullptr);
         }
-        if (((OtherService*)ImageSpaceEffectWaterFFT_GetInstance()))
-            ((OtherService*)ImageSpaceEffectWaterFFT_GetInstance())->ImageSpaceEffectWaterFFT_FreeUpTextureMemory();
-        if (((OtherService*)ImageSpaceEffectWaterDisplacement_GetInstance()))
-            ((OtherService*)ImageSpaceEffectWaterDisplacement_GetInstance())->Object_DoNothing();
+        if (ImageSpaceEffectWaterFFT_GetInstance())
+            ImageSpaceEffectWaterFFT_GetInstance()->ImageSpaceEffectWaterFFT_FreeUpTextureMemory();
+        if (ImageSpaceEffectWaterDisplacement_GetInstance())
+        {
+            // 4E6955 re-reads the displacement object; A29680 is a bare RET.
+            (void)ImageSpaceEffectWaterDisplacement_GetInstance();
+            ::Object_DoNothing();
+        }
         if (sound.IsValid())
             sound.Release();
-        if (((WaterService*)WaterShader_GetInstance()))
-            ((WaterService*)WaterShader_GetInstance())->WaterShader_SetWaterShaderNoiseMap(0);
+        if (WaterShader_GetInstance())
+            WaterShader_GetInstance()->SetWaterShaderNoiseMap(nullptr);
     }
     DAT_011c7a68 = 0;
     if (!keep)

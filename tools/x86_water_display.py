@@ -54,6 +54,36 @@ void TESWaterSystem::DisplayWater(bool visible, bool lod, bool inverse)
 
 
 def water_display(text, path):
+    if path == 'src/fallout/misc/main.cpp':
+        text = block(text, 'struct FUN_004e2120_s\n', 'struct MTRenderingSystem_Helper\n', '')
+        text = edit(text, 'extern FUN_004e2190_shell* g_osGlobals;\n', '')
+        text = edit(text, 'namespace fnv_008727d0 {',
+                    '#include "fnv_win32_water_accumulator.h"\nnamespace fnv_008727d0 {')
+        return edit(text, 'g_osGlobals->Main_QDrawWorldAccum()->f(false);', 'WaterDraw::SetUnderWater(false);')
+    if path == 'src/bsshader/watershader_decls.h':
+        # Share the class, not this unit's local NiPointer templates.
+        text = block(text, '#pragma pack(push, 4)\n// pdb: class WaterShader,',
+                     '#pragma pack(pop)\n', '#include "fnv_win32_water_shader.h"\n')
+        text = edit(text, '#pragma pack(pop)\n', '')
+        text = edit(text, 'extern WaterShader* DAT_011ff370;\n', '')
+        return edit(text, '#define FNV_STATIC_ASSERT(condition) static_assert(true, "x86 layout check")',
+                    '#define FNV_STATIC_ASSERT(condition) static_assert(condition)')
+    if path == 'src/bsshader/watershader.cpp':
+        return edit(text, '#include "watershader_decls.h"',
+                    '#include "watershader_decls.h"\nWaterShader* DAT_011ff370 = nullptr;')
+    if path == 'src/bsshader/imagespaceeffectwaterfft.cpp':
+        text = block(text, 'struct ImageSpaceTextureSet\n', '// @fnv 0x00ba1250',
+                     '#include "fnv_win32_water_effects.h"\n\n')
+        return edit(text, 'void ImageSpaceTextureSet::', 'void FUN_00ba15e0::')
+    if path == 'src/staging/blk_00ba0000_o2.cpp':
+        text = block(text, 'struct ISArray\n', 'extern float DAT_0120004c;',
+                     '#include "fnv_win32_water_effects.h"\n\n')
+        text = block(text, 'extern void* DAT_0120006c;', '// @fnv 0x00ba15e0',
+                     'FUN_00ba15e0* DAT_0120006c = nullptr;\n\n')
+        text = edit(text, 'struct FUN_00ba02f0;\nextern FUN_00ba02f0* g_pBA02F0Instance;',
+                    'FUN_00ba02f0* g_pBA02F0Instance = nullptr;')
+        return edit(text, '// @fnv 0x00ba02f0',
+                    'static_assert(sizeof(FUN_00ba02f0) == 0x74);\n// @fnv 0x00ba02f0')
     if path == 'src/fallout_shared/extradatalist.cpp':
         # The 4E8030 body now lives on TESWaterSystem, not Finder.
         return block(text, 'struct Acoustic\n', 'void __cdecl BSEndian_00401080(int* p);', '')
@@ -68,6 +98,15 @@ def water_display(text, path):
                     'return (m_uFlags & APP_CULLED) != 0;')
     if path != WATER:
         return text
+    text = block(text, 'struct FUN_004e2120_s\n', 'struct BSMultiBoundNode;',
+                 '#include "fnv_win32_water_accumulator.h"\n\n')
+    text = block(text, 'struct FUN_004e2190_shell : public Main\n', '// Wraps *aVal', '')
+    text = block(text, 'struct FUN_004e2140_shell\n', '// @fnv 0x004e32a0', '')
+    text = block(text, '// pdb: class WaterShader, size 0x250 (here 0x1)', 'struct WaterVectorSource\n', '')
+    text = edit(text, 'extern WaterMain* waterMain;\n', '')
+    for old, new, count in (('FUN_004e2120', 'SetUnderWater', 2), ('SetValue', 'SetHeight', 1),
+                            ('SetByteAtOffset166', 'SetCellHasWater', 2)):
+        text = edit(text, 'waterMain->Main_QDrawWorldAccum()->' + old, 'WaterDraw::' + new, count)
     text = edit(text, '#include "teswater_work.h"', '#include "teswater_work.h"\n' + LISTS)
     # 4E3520 walks the group's reference list at +24, not a list of inline zones.
     text = edit(text, 'NiTPointerList<WaterSurface>*)((char*)apList + 0x24)',
@@ -102,9 +141,8 @@ def water_display(text, path):
                 '::BSShaderManager_GetTextureManager()->AddRenderedTexture(reinterpret_cast<BSRenderedTexture*>(index));')
     text = edit(text, 'unsigned char DAT_01189624 = 1;',
                 'unsigned char DAT_01189624 = 1;\nint DAT_011c7a68 = 0;')
-    text = block(text, 'namespace fnv_004e6620 {\nstruct ClearPtr\n', 'struct WaterService\n',
-                 'namespace fnv_004e6620 {\n')
-    return block(text, 'extern ClearPtr DAT_011c7b68, DAT_011c7b64;', 'float BSMAX_00404010(float, float);',
-                 '}  // namespace fnv_004e6620\n'
+    text = block(text, 'extern int DAT_011ff370;', 'extern Setting g_011c7b2c;',
+                 '#include "fnv_win32_water_access.inl"\n\n')
+    return block(text, 'namespace fnv_004e6620 {\nstruct ClearPtr\n', 'float BSMAX_00404010(float, float);',
                  'static_assert(offsetof(WaterSurface, geometry) == 0x58);\n'
                  '#include "fnv_win32_water_cleanup.inl"\n\n')
