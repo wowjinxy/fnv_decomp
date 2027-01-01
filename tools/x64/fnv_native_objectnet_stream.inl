@@ -18,9 +18,15 @@ void* _NiMalloc_00aa1070(unsigned);
 void _NiFree_00aa10f0(void*);
 
 namespace {
-std::mutex& ExtraDataLock()
+#if defined(_M_IX86)
+// A5BFA0 holds the extra-data lock across calls to A5B990.
+using ExtraDataMutex = std::recursive_mutex;
+#else
+using ExtraDataMutex = std::mutex;
+#endif
+ExtraDataMutex& ExtraDataLock()
 {
-    static std::mutex lock;
+    static ExtraDataMutex lock;
     return lock;
 }
 
@@ -49,13 +55,13 @@ NiExtraData* LookupExtraData(const NiObjectNET& object, const NiFixedString& key
 
 NiExtraData* NiObjectNET::GetExtraData(const NiFixedString& key)
 {
-    std::lock_guard<std::mutex> lock(ExtraDataLock());
+    std::lock_guard<ExtraDataMutex> lock(ExtraDataLock());
     return LookupExtraData(*this, key);
 }
 
 NiPointer<NiExtraData> NiObjectNET::FindExtraData(const NiFixedString& key)
 {
-    std::lock_guard<std::mutex> lock(ExtraDataLock());
+    std::lock_guard<ExtraDataMutex> lock(ExtraDataLock());
     // Pin the reference before unlocking so removal cannot free it while
     // the Tile helper reads the payload.
     return NiPointer<NiExtraData>(LookupExtraData(*this, key));
@@ -80,7 +86,7 @@ bool NiObjectNET::RemoveExtraDataAt(unsigned short index)
 {
     NiExtraData* extra;
     {
-        std::lock_guard<std::mutex> lock(ExtraDataLock());
+        std::lock_guard<ExtraDataMutex> lock(ExtraDataLock());
         if (index >= m_usExtraDataSize)
             return false;
         extra = m_ppkExtra[index];
@@ -93,6 +99,32 @@ bool NiObjectNET::RemoveExtraDataAt(unsigned short index)
         extra->NiRefObject::DecRefCount();
     return true;
 }
+
+#if defined(_M_IX86)
+// A5B990, called through A5BF50 for the first text key, then directly for
+// the remaining entries. Release while the element is still in its slot.
+void RemoveSequenceHelperExtra(NiObjectNET& object, unsigned short index)
+{
+    std::lock_guard<ExtraDataMutex> lock(ExtraDataLock());
+    if (index >= object.m_usExtraDataSize)
+        return;
+    if (auto* extra = object.m_ppkExtra[index])
+        extra->NiRefObject::DecRefCount();
+    for (unsigned i = index + 1; i < object.m_usExtraDataSize; ++i)
+        object.m_ppkExtra[i - 1] = object.m_ppkExtra[i];
+    object.m_ppkExtra[--object.m_usExtraDataSize] = nullptr;
+}
+
+void ClearSequenceHelperExtras(NiObjectNET& object)
+{
+    std::lock_guard<ExtraDataMutex> lock(ExtraDataLock());
+    for (short i = static_cast<short>(object.m_usExtraDataSize - 1); i >= 0; --i)
+        RemoveSequenceHelperExtra(object, i);
+    _NiFree_00aa10f0(object.m_ppkExtra);
+    object.m_ppkExtra = nullptr;
+    object.m_usExtraDataSize = object.m_usMaxSize = 0;
+}
+#endif
 
 void NiObjectNET::LoadBinary(NiStream& stream)
 {
@@ -233,7 +265,7 @@ bool NiObjectNET::SetExtraDataSize(unsigned short capacity)
 
 bool NiObjectNET::AddExtraData(NiExtraData* extra)
 {
-    std::lock_guard<std::mutex> lock(ExtraDataLock());
+    std::lock_guard<ExtraDataMutex> lock(ExtraDataLock());
     if (!extra || m_usExtraDataSize == 0xffffu)
         return false;
     // Retail sorts the array by interned name address. Preserve that order

@@ -11,8 +11,9 @@ def run():
     assert sdm.count('NiStream::RegisterObjectLoader(s_sz51, NiSequence_CreateObject);') == 1
     assert sdm.count('NiStream::UnregisterObjectLoader(s_sz51);') == 1
     assert 'fnv_win32_sequence.inl' in source(SEQUENCE)
-    assert 'object->DynamicCast(&NiSequence::ms_RTTI)' in source(CONVERSION)
     native = ROOT / 'tools/x64'
+    assert 'NiPointer<NiGPUProgram>& aspSequence' not in source(CONVERSION)
+    assert 'object->DynamicCast(&NiSequence::ms_RTTI)' in (native / 'fnv_win32_keyframe_file.inl').read_text()
     # Use the production class, methods, arrays, smart pointers and allocator.
     # Supply only a recording stream, small parent and link targets.
     header = (native / 'fnv_win32_sequence.h').read_text()

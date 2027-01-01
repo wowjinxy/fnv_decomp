@@ -18891,3 +18891,31 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates. Not a runnable game. Next: distinguish the A4DA20 manager
   and its 37-bucket map from the incomplete local time-controller view.
   Link log SHA256: 0c616435963ffb778d16189b1d4ea471d91ec295f6b0dfea9364bea2f46f04a9.
+
+### 2027-01-01: Win32 NiKeyframeManager registration, map and KF conversion (vap376)
+
+* Replaced mismatched animation, GPU and generic object views with the
+  NiSequence paths at A47CE0/A47F40/A48070. Restore A4DB60 factory and
+  A4DA20 manager (48h bytes, 37 borrowed-key buckets at +34h). Verified
+  overrides 0/2/19/20/37/44 against 01098F4C and descriptor 011F3FB4.
+  Preserve the second SetName in A4DAC0 and the legacy PC shared temporary
+  at 011F3FB0. A5BFA0 releases extras in reverse under the recursive lock;
+  at A5B990 the element is still present when the reference drops.
+* Rebuilt six units and two support objects. Preserved primitive Add/SetAt
+  and the GPU pointer assignment used outside the removed shells. /Od and
+  /O2 keyframe test used the production sequence, allocator, map and extra
+  cleanup with recording streams and small controller/extra fixtures.
+  Covered empty, missing, wrong-type and out-of-range input, duplicate
+  replacement, deferred links, legacy names, text keys, detached controller
+  chain and release order. Existing sequence loader/root/calls, startup
+  loaders, controller lifetime and extra controller tests passed both modes.
+  Not a real KF load: the base NET reader still rejects old linked-list NIF
+  metadata. No new policy for malformed or multi-record legacy inputs.
+* Strict 3,020-input link vs vap375: 106,306 -> 106,248 unresolved,
+  133,408 -> 133,335 mentions, 271 -> 270 six-step startup stops
+  (AllocatedAnimationController::FUN_00a4da20), zero additions, increases
+  or duplicates. CRT 10,926/6,925/4,001 and 206 RTTI checks passed.
+  Gamebryo (14) 0/0; no affected archive members; 8/22 probes unchanged
+  at 5,028/4,921; 255 combinations without duplicates. Game not runnable.
+  Next: E7A860 shader declaration registration, bucket table and teardown.
+  Link log SHA256: a18cda336270577ad0d5877d5847c34bf8338d94a570c62bb5a795cb4eb6139b.

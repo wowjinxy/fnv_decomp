@@ -122,6 +122,7 @@ OWNERS = {
         ('011f3ee0', 'BSRotAccumTransfInterpolator', 'NiTransformInterpolator', None),
         ('011f3f38', 'NiSequenceStreamHelper', 'NiObjectNET', None),
         ('011f3f48', 'NiSequence', 'NiObject', 'NiSequence_ms_RTTI'),
+        ('011f3fb4', 'NiKeyframeManager', 'NiTimeController', 'NiKeyframeManager_ms_RTTI'),
         ('011f4084', 'NiAlphaController', 'NiFloatInterpController', 'NiAlphaController_ms_RTTI'),
         ('011f3f10', 'NiUVData', 'NiObject', None),
         ('011f4a5c', 'NiMaterialProperty', 'NiProperty', 'NiMaterialProperty_ms_RTTI'),

@@ -151,6 +151,9 @@ NiObject* NiIntegerExtraData::MakeClone(CloningProcess&) { return CloneValue(*th
 
 NiStringExtraData::~NiStringExtraData() = default;
 const NiRTTI* NiStringExtraData::GetRTTI() const { return &kString; }
+#if defined(_M_IX86)
+const NiRTTI* NiStringExtraDataRTTI() { return &kString; }
+#endif
 const NiFixedString& NiStringExtraData::GetString() { return m_kString; }
 void NiStringExtraData::LoadBinary(NiStream& stream)
 {

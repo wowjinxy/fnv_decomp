@@ -4,6 +4,7 @@ class NiObject;
 class NiRTTI;
 #if defined(_M_IX86)
 const NiRTTI* NiVertWeightsExtraDataRTTI();
+const NiRTTI* NiStringExtraDataRTTI();
 #endif
 
 // Each symbol has the NiObject* (*)() ABI accepted by the native registry.

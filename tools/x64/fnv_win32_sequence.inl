@@ -125,6 +125,17 @@ NiSequence::~NiSequence()
     }
 }
 
+template<> void NameSlots::SetSize(unsigned capacity) { ResizeNames(*this, capacity); }
+
+// 00A473D0. The storage belongs to the sequence, not the input stream.
+void NiSequence::SetName(const char* name)
+{
+    _NiFree_00aa10f0(m_pcName);
+    m_pcName = nullptr;
+    if (name)
+        m_pcName = CopySequenceName(name);
+}
+
 // 00A47A20. Retain the incoming controller across array reallocation.
 unsigned NiSequence::AddNameControllerPair(const char* name, NiTransformController* controller)
 {

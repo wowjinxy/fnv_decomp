@@ -18,6 +18,8 @@ public:
     void LoadBinary(NiStream&) override;
     void LinkObject(NiStream&) override;
     unsigned AddNameControllerPair(const char*, NiTransformController*);
+    void SetName(const char*);
+    static void CreateFromKFFile(const char*, unsigned, NiPointer<NiSequence>&, const char*);
 
     char* m_pcName;
     NiTPrimitiveArray<char*> m_kStringArray;
