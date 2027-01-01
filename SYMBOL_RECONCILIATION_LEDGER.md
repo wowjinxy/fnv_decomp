@@ -19009,3 +19009,40 @@ the topic-info, topic and quest field reads on DialogueItem.
   still does not link. Next: E92CF0 construction and concrete 010F0CC4
   table (destruction, slots 2-15 and 28-30) on the startup path.
   Link log SHA256: 232b84f0e4071a05e1c449033e8278b4751809e6fe292c862d2696a8f7745d17.
+
+### 2027-01-01: Win32 concrete D3D factory and registered shaders (vap380)
+
+* E92E60 now constructs the real 0x100-byte NiD3DShaderFactory. Checked
+  the allocation failure branch, E92CF0 base/map order, E92DC0 cleanup,
+  sized delete and all 31 emitted slots against PC 010F0CC4. Both
+  unresolved depth-six edges (the misowned AA0390 call and external
+  factory table) disappeared. No replacement address or vtable import.
+* E920A0 repeats FindShader under the +80h lock after selecting the first
+  library. On a miss, cache under the requested signed-decimal key,
+  register on the renderer list at +90Ch, then attach. E92470 restores
+  in a different order. E75380 re-reads the list after unloading.
+  E92330 and E92270 have distinct release preconditions and dispatch
+  library slots 3 and 4 respectively. E92AE0 preserves outside owners;
+  E92C40 detaches all entries. The library cursor at +2Ch is set by
+  enumeration, not construction.
+* A8F480/E818C0/E7C680 return three distinct typed descriptors. E92730
+  tests the interface at 0126F75C, then calls +E4. Replaced three CRT
+  placeholders; checked all 209 descriptor identities and parents.
+  NiShaderRTTI is also compiled independently for the modular probe,
+  using the same implementation as the full game.
+* Rebuilt 66 units. Strict 3,020-object Win32 link vs vap379: unresolved
+  106,128 -> 106,101, mentions 133,206 -> 133,156, startup 268 -> 266.
+  No additions or increased counts; zero duplicate names. CRT ownership,
+  registrations and run-before-main checks 10,926/6,925/4,001 passed.
+  BSShader (16/106 members rebuilt) and the eight-library set each
+  request the new D3D GetRTTI override (+1 to 3,270/5,029). All 255
+  combinations remain duplicate-free. Standalone Gamebryo (15) links
+  0/0; 8+15 resolves both getters, 4,920 vs 4,921 for the previous
+  8+14, no additions. The full game still does not link.
+* MSVC /Od and /O2 passed: real factory construction/shutdown, failed
+  allocation, replacement slot, lookup race, library reference and
+  callback order, RTTI, release, purge/restore, shader constants, base,
+  creator and pooled map tests. Recording shaders and renderer; no
+  live device, startup or rendering test. Next: verify the startup
+  BSShaderManager_Free call and the DX9 material-library binding path.
+  Link log SHA256: 233b84f95fb30f6807c8bbaff5b7d5aedd026d50733071c6ab9f921ee8914179.

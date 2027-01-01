@@ -33,6 +33,7 @@ PROVIDERS = {
     'NiPlane': 'src/gamebryo2.2/corelibs/nimain/niplane.cpp',
     'NiMatrix3': 'src/gamebryo2.2/corelibs/nimain/console/nimatrix3.cpp',
     'NiUIntMap': 'include/NiUIntMap.inl',
+    'NiShaderRTTI': 'tools/x64/fnv_win32_shader_rtti.inl',
 }
 
 
