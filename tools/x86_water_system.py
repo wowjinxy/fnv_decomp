@@ -10,7 +10,8 @@ MEMBERS = '''    TESWaterSystem();
     ~TESWaterSystem();
     bool DisableWaterSystem(bool release, bool final);
     int m_uiPathPointIndex;
-    int m04;
+    unsigned int m04;
+    NiAVObject* GetWaterGeometry(TESObjectREFR* ref);
     NiPointer<NiRefObject> sp08, sp0c, sp10, sp14, sp18;
     NiPointer<NiSourceTexture> sp1c;
     NiPointer<NiRefObject> sp20;
@@ -46,7 +47,7 @@ def water_system(text, path):
     if path in (GLOBALS, GLOBAL_HEADER):
         for keys, original, native in (
             (('bcc', 'c30', 'ce4', 'b80'), 'GlobalObject_0048f200', 'WaterRenderList'),
-            (('be8', 'cb8', 'b68'), 'GlobalObject_00633c90', 'NiPointer<NiRefObject>'),
+            (('be8', 'cb8', 'b68', 'b64'), 'GlobalObject_00633c90', 'NiPointer<NiRefObject>'),
             (('c2c', 'ad4'), 'GlobalObject_00633c90', 'NiPointer<BSRenderedTexture>'),
         ):
             for suffix in keys:
@@ -82,18 +83,6 @@ void TES::FreeWater()
 ''')
         text = edit(text, '    void TES_FreeWater();\n', '')
         return edit(text, '    TES_FreeWater();', '    reinterpret_cast<::TES*>(this)->FreeWater();')
-    if path == WATER:
-        # The existing 4E6620 code uses a partial view. Check both of its
-        # nontrivial member offsets before dispatching through that view.
-        return text + '''
-bool TESWaterSystem::DisableWaterSystem(bool release, bool final)
-{
-    using fnv_004e6620::WaterCleanup;
-    static_assert(offsetof(WaterCleanup, groups) == offsetof(TESWaterSystem, m_kWaterZoneList));
-    static_assert(offsetof(WaterCleanup, sound) == offsetof(TESWaterSystem, sound));
-    return reinterpret_cast<WaterCleanup*>(this)->TESWaterSystem_DisableWaterSystem(release, final);
-}
-'''
     if path != OWNER:
         return text
     # Old map constructors wrote addresses of retail tables. Native virtual

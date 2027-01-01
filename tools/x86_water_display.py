@@ -54,6 +54,14 @@ void TESWaterSystem::DisplayWater(bool visible, bool lod, bool inverse)
 
 
 def water_display(text, path):
+    if path == 'src/fallout_shared/extradatalist.cpp':
+        # The 4E8030 body now lives on TESWaterSystem, not Finder.
+        return block(text, 'struct Acoustic\n', 'void __cdecl BSEndian_00401080(int* p);', '')
+    if path == 'src/fallout_shared/teswater_work.h':
+        return edit(text, '    NiTPointerList<TESObjectREFR*> m_kWaterReferences;',
+                    '    NiTPointerList<TESObjectREFR*> m_kWaterReferences;\n'
+                    '    unsigned char gap30[0x28];\n'
+                    '    NiPointer<NiAVObject> geometry;')
     if path == WORLD:
         text = block(text, 'struct NiAVObjectBoolFlagTest\n', '// @fnv 0x00456610', '')
         return edit(text, 'return ((NiAVObjectBoolFlagTest*)this)->NiAVObject_GetBit(1);',
@@ -64,9 +72,6 @@ def water_display(text, path):
     # 4E3520 walks the group's reference list at +24, not a list of inline zones.
     text = edit(text, 'NiTPointerList<WaterSurface>*)((char*)apList + 0x24)',
                 'NiTPointerList<TESObjectREFR*>*)((char*)apList + 0x24)')
-    # 4E697F calls AD8D10 (notify manager), not 4188D0 (only reset the handle).
-    text = edit(text, '        if (sound.IsValid())\n            sound.Clear();',
-                '        if (sound.IsValid())\n            sound.Release();')
     text = edit(text, 'void __fastcall CheckWaterFlag8000000(BGSPlaceableWater* water)\n'
                 '{\n    water->IsFlagSet(0x8000000);',
                 'bool __fastcall CheckWaterFlag8000000(BGSPlaceableWater* water)\n'
@@ -74,20 +79,32 @@ def water_display(text, path):
     text = block(text, 'struct WaterAVObject : NiNode\n', 'extern Setting DAT_011c7b54;', DISPLAY)
     # 4E21EC, 4E237D and 4E699B reference the same counter.
     text = edit(text, 'extern int DAT_011c7a68;\n', '', 2)
+    # 4E91AD calls A59D30; GetProp is also a Windows header macro.
+    text = edit(text, '    WProp* GetProp(int i);\n', '')
+    text = edit(text, 'WProp* raw = g->obj.Get()->GetProp(3);',
+                'WProp* raw = reinterpret_cast<WProp*>(\n'
+                '                        reinterpret_cast<NiAVObject*>(g->obj.Get())->GetProperty(3u));')
+    # 4EB540 shares the pool and both globals. Keep the unresolved
+    # five-argument B6E110 borrow distinct from the other pool overload.
+    text = edit(text, 'extern Handle197 g_011c7b44, g_011c7ad4, g_011c7cb8;',
+                'extern Handle197 g_011c7b44;')
+    text = edit(text, 'Manager197* __stdcall BSShaderManager_GetTextureManager();\n', '')
+    text = edit(text, 'BSShaderManager_GetTextureManager()->BSTextureManager_BorrowRenderedTexture(',
+                'reinterpret_cast<Manager197*>(::BSShaderManager_GetTextureManager())->BSTextureManager_BorrowRenderedTexture(', 2)
+    text = edit(text, 'g_011c7ad4.FUN_0066b0d0(',
+                'g_011c7ad4 = reinterpret_cast<BSRenderedTexture*>(')
+    text = edit(text, 'if (!g_011c7ad4.Modelloader_GetReferencedThis())', 'if (!g_011c7ad4.m_pObject)')
+    for suffix, count in (('ad4', 3), ('cb8', 1)):
+        name = 'g_011c7' + suffix
+        text = edit(text, name + '.Modelloader_GetReferencedThis()',
+                    'reinterpret_cast<Texture197*>(' + name + '.m_pObject)', count)
+    text = edit(text, 'BSShaderManager_GetTextureManager()->BSTextureManager_ReturnRenderedTexture(index);',
+                '::BSShaderManager_GetTextureManager()->AddRenderedTexture(reinterpret_cast<BSRenderedTexture*>(index));')
     text = edit(text, 'unsigned char DAT_01189624 = 1;',
                 'unsigned char DAT_01189624 = 1;\nint DAT_011c7a68 = 0;')
-    text = block(text, 'struct WaterList\n', 'struct WaterGroup\n', '')
-    text = edit(text, '    WaterList objects;', '    NiTPointerList<TESObjectREFR*> objects;')
-    text = edit(text, '    WaterList groups;', '    NiTPointerList<WaterGroup*> groups;')
-    text = edit(text, '    ClearPtr geometry;\n};\nstruct TexturePool',
-                '    ClearPtr geometry;\n};\n'
-                'static_assert(offsetof(WaterGroup, objects) == 0x24);\n'
-                'static_assert(offsetof(WaterGroup, geometry) == 0x58);\nstruct TexturePool')
-    text = edit(text, '        void* pos2 = groups.Head();\n        void* next2 = 0;',
-                '        auto* pos2 = groups.m_pkHead;')
-    text = edit(text, 'next2 = groups.Next(pos2);', 'auto* next2 = pos2->m_pkNext;')
-    text = edit(text, 'group = (WaterGroup*)groups.Item(pos2);', 'group = pos2->m_element;')
-    text = edit(text, '                void* child = group->objects.Head();\n                void* childNext9 = 0;',
-                '                auto* child = group->objects.m_pkHead;')
-    text = edit(text, 'childNext9 = group->objects.Next(child);', 'auto* childNext9 = child->m_pkNext;')
-    return edit(text, 'void* geomAlias2 = group->objects.Item(child);', 'auto* geomAlias2 = child->m_element;')
+    text = block(text, 'namespace fnv_004e6620 {\nstruct ClearPtr\n', 'struct WaterService\n',
+                 'namespace fnv_004e6620 {\n')
+    return block(text, 'extern ClearPtr DAT_011c7b68, DAT_011c7b64;', 'float BSMAX_00404010(float, float);',
+                 '}  // namespace fnv_004e6620\n'
+                 'static_assert(offsetof(WaterSurface, geometry) == 0x58);\n'
+                 '#include "fnv_win32_water_cleanup.inl"\n\n')

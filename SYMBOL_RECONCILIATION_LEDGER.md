@@ -18618,3 +18618,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   changed in 22 libraries; probes 8/22 at 5,049/4,941, zero duplicates.
   No executable yet. Next: renderer and effect ownership in 4E6620.
   Link log SHA256: 35c91a6e80afc262ee9d0af2f5d29743465d1ee42b0f58c0d52b57f6c219a97d.
+
+### 2026-12-31: Win32 water geometry and render target handoff (vap364b)
+
+* Move 4E8030 off the local Finder. 7AF430 gives the placed form,
+  not acoustic space. Increment TESWaterSystem+4 only after the first
+  node succeeds. Four +1D0 reads, +0C scene tests, +A0 slot zero.
+  Automatic water (+48 & 40000000) descends one additional node.
+* 4E6620 group geometry (+58) uses A59D30(3) directly. For references
+  check shader +C0, type +68 == 13 first. Drop +13C/140/138/144 in
+  order. Return +08/10/14 and depth (011C7B68), release references
+  including +18, then return and release 011C7B64. Restore the latter
+  initializer. 4EB540 uses the same manager and two existing pointer
+  globals; B6E110 borrowing is still unresolved. 4E91AD calls A59D30
+  (the old GetProp name also collided with a Windows macro).
+* /Od and /O2 shutdown, geometry, lifetime, visibility and startup
+  tests passed. Service calls tracked at test boundaries. Checked two
+  consecutive cleanups, return/release order and neighboring bytes.
+  CRT and Gamebryo 14 passed. No affected library units, 8/22 probes
+  unchanged at 5,049/4,941, zero duplicates.
+* Strict vs vap363b: 3,020 inputs, 106,591 unresolved (-17, none
+  added or increased), 133,848 mentions, no duplicates. Startup
+  318 -> 311 (-10, three existing dependencies reached through the
+  instance getters: 011FF370, 011FFFF8, 0120006C). No executable yet.
+  Next: reconcile those slots with the three renderer constructors.
+  Link log SHA256: 3b680c566f9d7597bacc3d5fbe5e07686691a1c9053d283ed3a9ad811a538561.

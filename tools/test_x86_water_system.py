@@ -12,8 +12,8 @@ def run():
     native = source(GLOBALS)
     globals_used = [line for line in native.splitlines() if any(
         'g_011c7' + suffix in line for suffix in
-        ('be8', 'cb8', 'b68', 'c2c', 'ad4', 'bcc', 'c30', 'ce4', 'b80'))]
-    assert len(globals_used) == 9
+        ('be8', 'cb8', 'b68', 'b64', 'c2c', 'ad4', 'bcc', 'c30', 'ce4', 'b80'))]
+    assert len(globals_used) == 10
     members = system[system.index('class TESWaterSystem\n'):]
     state = unit[unit.index('bool DAT_011ff100;'):unit.index('// @fnv 0x004e1650')]
     check('world_water', '\n'.join([r'''
@@ -27,6 +27,7 @@ def run():
 #include "fnv_native_pointer_pool.inl"
 #include "fnv_win32_water_containers.inl"
 class BSFaceGenAnimationData;
+class NiAVObject;
 class ShadowSceneNode;
 class NiPoint3;
 class NiRefObject {
