@@ -34,6 +34,8 @@ def run():
         method(source(DX + 'nid3dshaderinterface.cpp'), 'void NiD3DShaderInterface::SetShaderObject('),
         '#include "fnv_win32_registered_shaders.inl"',
         '#include "fnv_win32_d3d_factory.inl"',
+        'NiD3DPass* DAT_0126f74c;',
+        '#include "fnv_win32_shader_cleanup.inl"',
         TEST,
     ])
     headers = ('NiFixedString', 'NiShaderFactory', 'NiD3DShaderFactory', 'NiD3DShaderProgramFactory',
@@ -119,6 +121,23 @@ static NiD3DShaderFactory* factory;
 static GraphicsRenderer renderer{};
 static const NiRTTI* type;
 static unsigned restores, purges;
+static NiD3DShader* retiring;
+static unsigned deviceReleases, groupReleases;
+static unsigned __stdcall releaseDevice(void*) {
+    assert(!retiring->m_pkD3DRenderer && retiring->m_bInitialized);
+    assert(renderer.registered.m_kItemCount.m_uiCount == 3);
+    assert(!factory->FindShader("retire", 17) && !factory->FindShader("retire", ~0u));
+    ++deviceReleases;
+    return 0;
+}
+void D3DRenderStateGroup::ReleaseRenderStateGroup(D3DRenderStateGroup* group) {
+    if (!group)
+        return;
+    assert(retiring->m_pkRenderStateGroup == group && !retiring->m_bInitialized);
+    assert(!retiring->m_pkD3DDevice && retiring->m_uiCurrentPass == 3 && DAT_0126f74c);
+    assert(renderer.registered.m_kItemCount.m_uiCount == 2 && deviceReleases == 1);
+    ++groupReleases;
+}
 static const NiRTTI* __fastcall getType(NiShader*, void*) { return type; }
 static bool __fastcall isDefault(NiD3DShaderInterface* s, void*) { return s->m_bIsBestImplementation; }
 static bool __fastcall ready(NiShader* s, void*) { return s->m_bInitialized; }
@@ -278,6 +297,70 @@ static void exercise() {
     assert(!s->m_pkD3DRenderer && !renderer.registered.m_pkHead);
 }
 
+static void cleanup() {
+    // As in exercise(), use recording shader objects with the real field
+    // layout. No rendering slots should be called by an individual detach.
+    alignas(16) unsigned char first[sizeof(NiD3DShader)]{}, next[sizeof(NiD3DShader)]{};
+    retiring = reinterpret_cast<NiD3DShader*>(first);
+    auto* other = reinterpret_cast<NiD3DShader*>(next);
+    auto& list = renderer.registered;
+    auto& s = *retiring;
+    s.m_kName.m_kHandle = NiGlobalStringTable::AddString("retire");
+    other->m_kName.m_kHandle = s.m_kName.m_kHandle;
+    s.m_uiImplementation = 17;
+    s.m_bIsBestImplementation = true;
+    s.m_bInitialized = true;
+    s.m_uiCurrentPass = 3;
+    s.m_pkRenderStateGroup = reinterpret_cast<D3DRenderStateGroup*>(next);
+    DAT_0126f74c = reinterpret_cast<NiD3DPass*>(next);
+    factory->InsertShader(&s, 17);
+    factory->InsertShader(&s, ~0u);
+    void* table[3] = {nullptr, nullptr, reinterpret_cast<void*>(releaseDevice)};
+    ShaderPassRenderer device{table};
+    s.m_pkD3DDevice = reinterpret_cast<Direct3DDeviceInterface*>(&device);
+    s.m_pkD3DRenderer = &renderer;
+    FnvRendererShaders::Register(&renderer, &s);
+    FnvRendererShaders::Register(&renderer, &s);
+    FnvRendererShaders::Register(&renderer, other);
+    auto* firstNode = list.m_pkHead;
+    auto* tail = list.m_pkTail;
+    ReleaseShaderBindings(s);
+    assert(list.m_pkHead == firstNode && firstNode->m_pkNext == tail && tail->m_pkPrev == firstNode);
+    assert(tail->m_element == &s && !s.m_uiCurrentPass && !DAT_0126f74c);
+    assert(!s.m_pkD3DRenderer && groupReleases == 1 && purges == 2);
+    s.m_pkRenderStateGroup = nullptr;
+    FnvRendererShaders::Detach(&renderer, &s);
+    assert(list.m_pkTail == firstNode && !firstNode->m_pkNext);
+    FnvRendererShaders::Detach(&renderer, other);
+    assert(!list.m_pkHead && !list.m_pkTail && !list.m_kItemCount.m_uiCount);
+
+    // An unregistered shader can be bound and have a stale name.
+    s.m_pkD3DRenderer = &renderer;
+    factory->InsertShader(other, 17);
+    factory->InsertShader(other, ~0u);
+    ReleaseShaderBindings(s);
+    assert(!s.m_pkD3DRenderer && factory->FindShader("retire", 17) == other);
+    assert(factory->FindShader("retire", ~0u) == other);
+    factory->RemoveAllShaders();
+    factory->InsertShader(&s, 17);
+    factory->InsertShader(&s, ~0u);
+    s.m_bIsBestImplementation = false;
+    ReleaseShaderBindings(s);
+    assert(!factory->FindShader("retire", 17) && factory->FindShader("retire", ~0u) == &s);
+    factory->RemoveAllShaders();
+    NiGlobalStringTable::DecRefCount(s.m_kName.m_kHandle);
+    s.m_kName.m_kHandle = NiGlobalStringTable::AddString("");
+    factory->InsertShader(&s, 17);
+    ReleaseShaderBindings(s);
+    assert(factory->FindShader("", 17) == &s);
+    factory->RemoveAllShaders();
+    NiGlobalStringTable::DecRefCount(s.m_kName.m_kHandle);
+    s.m_kName.m_kHandle = nullptr;
+    ReleaseShaderBindings(s);
+    assert(groupReleases == 1 && deviceReleases == 1 && purges == 2);
+    retiring = nullptr;
+}
+
 int main() {
     std::memset(&renderer.registered, 0xa5, sizeof(renderer.registered));
     renderer.tail[sizeof(renderer.tail) - 1] = 0x7d;
@@ -299,6 +382,7 @@ int main() {
     factory = FnvShaderFactory::d3d;
     assert(factory && factory == NiD3DShaderFactory_GetD3DShaderFactory() && allocations == 2);
     exercise();
+    cleanup();
     NiD3DShaderFactory__SDMShutdown();
     NiD3DShaderFactory__SDMShutdown();
     assert(!FnvShaderFactory::d3d && !NiShaderFactory::GetInstance() && deletions == 1);

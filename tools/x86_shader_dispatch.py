@@ -30,6 +30,14 @@ OVERRIDES = '''    bool SetupGeometry(NiGeometry*) override;
 
 
 def shader_dispatch(text, path):
+    if path == DX + 'niconsolerenderer.cpp':
+        # E75310 is a shader registration, not a BSBatchRenderer alpha list.
+        return block(text, 'struct BSBatchRenderer__GeometryGroup;',
+                     'void _delete(void*, unsigned int);', '')
+    if path == DX + 'nid3dhlslpixelshader.cpp':
+        # This unit emits the shared non-const NiFixedString::Exists reader too.
+        text = edit(text, 'extern char* DAT_0109b220;\n', '', 2)
+        return edit(text, '!= DAT_0109b220', '!= NiGlobalStringTable::ms_pcEmptyString', 4)
     if path == 'include/NiShader.h':
         for method in ('SetupGeometryShader', 'UpdateGeometryEffects'):
             text = edit(text, 'virtual void ' + method + '(', 'virtual unsigned int ' + method + '(')
@@ -57,6 +65,26 @@ def shader_dispatch(text, path):
     if path == DX + 'niconsoleerrorshader.cpp':
         return edit(text, 'extern int DAT_0126f74c;', 'extern NiD3DPass* DAT_0126f74c;')
     if path == SHADER:
+        text = block(text, 'struct GroupStandIn\n', 'unsigned int __fastcall SetupGeometryShader(',
+                     '#include "BSRenderStateGroup.h"\n\n')
+        text = edit(text, 'GroupStandIn* pGroup = reinterpret_cast<GroupStandIn*>(shader->m_pkRenderStateGroup);',
+                    'auto* pGroup = shader->m_pkRenderStateGroup;')
+        text = edit(text, 'void __fastcall NiD3DRenderStateGroup_RestoreRenderStates(void*);\n', '')
+        text = edit(text, '''    void* decl = shader->m_pkRenderStateGroup;
+    if (decl)
+        NiD3DRenderStateGroup_RestoreRenderStates(decl);''',
+                    '''    if (shader->m_pkRenderStateGroup)
+        shader->m_pkRenderStateGroup->RestoreRenderStates();''')
+        text = block(text, 'extern char* g_pcNullStringHandle;', 'struct RenderState\n',
+                     '''#include "fnv_win32_shader_cleanup.inl"
+
+// @fnv 0x00e806c0
+NiD3DShader::~NiD3DShader() throw()
+{
+    ReleaseShaderBindings(*this);
+}
+
+''')
         text = block(text, 'extern "C" void __cdecl FUN_00e81a90();',
                      'struct FnvCpu_FUN_00eea530_CpuObject', '')
         return '#define FNV_X86_POINTER_DEFAULT\n' + text + '\n#include "fnv_win32_shader_dispatch.inl"\n'

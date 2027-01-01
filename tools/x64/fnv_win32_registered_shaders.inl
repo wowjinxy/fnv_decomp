@@ -34,30 +34,37 @@ void Register(GraphicsRenderer* renderer, NiD3DShaderInterface* shader)
     list.m_pkHead = node;
 }
 
+// E75310: a destructor clears the device binding even when this shader
+// was never registered. E7DB70 removes only the first matching node.
+void Detach(GraphicsRenderer* renderer, NiD3DShaderInterface* shader)
+{
+    shader->SetShaderObject(nullptr);
+    List& list = Registered(renderer);
+    for (auto* node = list.m_pkHead; node; node = node->m_pkNext) {
+        if (node->m_element != shader)
+            continue;
+        if (node->m_pkPrev)
+            node->m_pkPrev->m_pkNext = node->m_pkNext;
+        else
+            list.m_pkHead = node->m_pkNext;
+        if (node->m_pkNext)
+            node->m_pkNext->m_pkPrev = node->m_pkPrev;
+        else
+            list.m_pkTail = node->m_pkPrev;
+        node->m_element = nullptr;
+        list.m_kItemCount.Deallocate(node);
+        --list.m_kItemCount.m_uiCount;
+        break;
+    }
+}
+
 void Purge(GraphicsRenderer* renderer)
 {
     List& list = Registered(renderer);
     while (list.m_kItemCount.m_uiCount) {
         auto* shader = list.m_pkHead->m_element;
         shader->UnloadShader();
-        shader->SetShaderObject(nullptr);
-        // Callbacks can change the list: search from the current head.
-        for (auto* node = list.m_pkHead; node; node = node->m_pkNext) {
-            if (node->m_element != shader)
-                continue;
-            if (node->m_pkPrev)
-                node->m_pkPrev->m_pkNext = node->m_pkNext;
-            else
-                list.m_pkHead = node->m_pkNext;
-            if (node->m_pkNext)
-                node->m_pkNext->m_pkPrev = node->m_pkPrev;
-            else
-                list.m_pkTail = node->m_pkPrev;
-            node->m_element = nullptr;
-            list.m_kItemCount.Deallocate(node);
-            --list.m_kItemCount.m_uiCount;
-            break;
-        }
+        Detach(renderer, shader);
     }
 }
 }

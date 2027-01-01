@@ -19284,3 +19284,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   combinations duplicate-free. Full link still fails. Next: E90850
   error shader pass setup and E90970 declaration in CreateErrorShader.
   Link log SHA256: ffe57e0aa1424e3e14c5473474e7e4892048a874a55f9e7001b4eab844da6bea.
+
+### 2027-01-01: Win32 shader release and renderer detach (vap389)
+
+* E806C0 checks the interned name length and the identity of both shader
+  factory entries (slots 3/7). Use +0C for the implementation (CC0760),
+  test the default key only for +20, and preserve replacements. HLSL
+  string checks also use the shared 0109B220 empty handle.
+* E75310 clears the device binding before E7DB70 unlinks the first match
+  from renderer +90C. No unload for an individual detach; E75380 still
+  unloads before detaching. Release the group at +2C via E7F6B0, clear
+  the current pass and let C++ release both maps and the declaration.
+  COFF confirms that order and the E7EED0/E7EF40 apply/restore methods.
+* Win32 /Od and /O2 factory tests include matching, stale and non-best
+  entries, null and zero-length names, duplicate registration and
+  unregistered detach. The recording device and group check callback
+  order; this is not a live D3D test.
+* Three rebuilt units, strict 3,020 objects vs vap388: 105,793 -> 105,785
+  unresolved (-8), 131,864 -> 131,855 mentions (-9), no new/increased
+  names, 0 duplicates, unchanged 261 startup names. CRT 10,926/6,925/4,001,
+  211 descriptor checks, Gamebryo 16 (0/0) passed. No modular inputs
+  changed; BSShader, Bethesda 8 and combined 8+16 retained identical
+  unresolved sets (3,265/5,024/4,883) without duplicates. Full link
+  still fails. Next: build the concrete error shader with these lifetimes.
+  Link log SHA256: b036e4802871e5d6d203490e1906192ccf5086c632e071fe8f0c7da8196ce8c7.
