@@ -7,7 +7,9 @@ def world_transform(text, path):
     if path == 'include/NiDX9Renderer.h':
         text = edit(text, '    unsigned char _undescribed_5F0[660];', '''    unsigned char _undescribed_5F0[0x634 - 0x5F0];
     float cameraRight[3], cameraUp[3], modelRight[3], modelUp[3];
-    unsigned char _undescribed_664[0x884 - 0x664];''')
+    unsigned char _undescribed_664[0x6FC - 0x664];
+    bool m_deviceLost = false;
+    unsigned char _undescribed_6FD[0x884 - 0x6FD];''')
         return edit(text, '    unsigned char _undescribed_8CC[180];', '''    unsigned char _undescribed_8CC[0x940 - 0x8CC];
     float kD3DWorld[16];''')
     if path == DX + 'nid3dshader.cpp':

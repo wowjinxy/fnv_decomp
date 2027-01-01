@@ -3,7 +3,50 @@
 #if defined(_M_IX86)
 #include "fnv_win32_light_manager.h"
 #include "fnv_win32_presented_targets.h"
+#include "NiDX92DBufferData.h"
+#include "NiRenderTargetGroup.h"
+#include "NiRTTI.h"
 static_assert(offsetof(NiDX9Renderer, _undescribed_8CC) + FnvPresentedTargets::Offset == 0x900);
+static_assert(offsetof(NiDX9Renderer, m_deviceLost) == 0x6fc);
+static_assert(offsetof(NiDX9Renderer, pCurrentRenderTargetGroup) == 0x888);
+static_assert(offsetof(NiDX9Renderer, m_targetBinding) == 0x88c);
+static_assert(offsetof(NiDX92DBufferData, m_pkSurface) == 0x14);
+static_assert(offsetof(NiDX92DBufferData, m_pkMSAASurface) == 0x18);
+
+// E74DC0: group slots 41 and 50, buffer-data slots 3, 25 and 19.
+bool NiDX9Renderer::EndUsingRenderTargetGroup()
+{
+    if (m_deviceLost)
+        return true;
+    auto& pending = FnvPresentedTargets::Get(_undescribed_8CC);
+    for (unsigned i = 0; i < pCurrentRenderTargetGroup->vf41(); ++i) {
+        auto* data = static_cast<NiDX92DBufferData*>(pCurrentRenderTargetGroup->GetBufferRendererData(i));
+        const NiRTTI* type = data ? data->GetRTTI() : nullptr;
+        while (type && type != &NiDX92DBufferData::ms_RTTI)
+            type = type->m_pkBaseRTTI;
+        // The PC expects a valid DX9 buffer for each active color slot.
+        if (!type)
+            data = nullptr;
+        if (data->GetMSAAType())
+            pD3DDevice->StretchRect(data->m_pkMSAASurface, nullptr, data->m_pkSurface, nullptr, D3DTEXF_NONE);
+        if (data->CanDisplayFrame())
+            FnvPresentedTargets::Queue(pending, data);
+    }
+    pCurrentRenderTargetGroup = nullptr;
+    m_targetBinding = 0;
+    return true;
+}
+
+// E75000. DisplayFrame (slot 20) runs after removal and before release;
+// failure of one swap does not prevent subsequent buffers from presenting.
+bool NiDX9Renderer::DisplayFrame()
+{
+    if (!m_deviceLost)
+        FnvPresentedTargets::Drain(FnvPresentedTargets::Get(_undescribed_8CC), [](NiRefObject* item) {
+            static_cast<NiDX92DBufferData*>(item)->DisplayFrame();
+        });
+    return true;
+}
 
 void NiDX9Renderer::DropPresentedTargets()
 {

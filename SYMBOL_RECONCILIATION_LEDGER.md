@@ -19385,3 +19385,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   the game. All 255 Bethesda subsets duplicate-free. No executable yet.
   Next: renderer slots 95-97; E74120 precache and device reset remain.
   Link log SHA256: a8b083b168f1f1b157be371941e7bc587ad19c467cc85f6cb278a5a1530e906e.
+
+### 2027-01-01: Win32 frame dispatch and buffer presentation (vap393)
+
+* Compared 115 NiDX9Renderer slots in both COFF tables. Only 95, 96, 97
+  and 102 changed: BeginScene E74F40, EndScene E69660, DisplayFrame
+  E75000 and EndUsingRenderTargetGroup E74DC0 (PC table 010EE4BC).
+  Offscreen begin/end now dispatch through +17C/+180 as at 86BA10/86BA90.
+  Guard the lost-device byte +6FC and active group/binding +888/+88C.
+* Resolve the MSAA surface into the color target, queue each displayable
+  buffer once, and issue slot 20 after unlinking but before final release.
+  As on PC, active color slots require valid DX9 data. Replaced the two
+  partial console reconstructions and their unrelated list storage.
+  The focused /Od and /O2 tests exercise real buffer classes and a
+  recorded D3D9 device: repeated targets, FIFO references, resolve and
+  present failure, lost-device gates, failed offscreen transitions and
+  dynamic buffer advancement. No live rendering or startup claimed.
+* Strict 3,020 Win32 objects vs vap392 (two units rebuilt): 105,730 ->
+  105,725 unresolved (four vf names and BoundCache::AddTail), 131,782 ->
+  131,776 mentions, zero duplicates, no new or increased names. Six-step
+  startup 257 -> 255 (5,311 sections) is **not two fixes**: the trace
+  stops at the virtual dispatch. COFF and LINK still show BeginScene ->
+  PerformPrecache (E74120) and HandleDeviceLost -> RestoreLostDevice
+  (E736B0). Keep both on the startup worklist. Full game does not link.
+  CRT 10,926/6,925/4,001 and 212 descriptor checks passed. Gamebryo 16
+  stays 0/0. No module members changed; BSShader/Bethesda 8/8+16 probes
+  unchanged at 3,247/5,006/4,865 unresolved, zero duplicates.
+  Link log SHA256: 0da45d7f966495fcacd511486b15317925b3038fc5954bc8a7eaefcbc7ba07bd.

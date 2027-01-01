@@ -43,7 +43,7 @@ inline void ReleaseNode(Node* node)
 
 // E74F81: RemoveHead returns a retained pointer. Final release happens only
 // after the node has been recycled and the list count has been decremented.
-inline void Drop(List& list)
+template<class Visit> inline void Drain(List& list, Visit visit)
 {
     while (list.m_kItemCount.m_uiCount) {
         auto* node = list.m_pkHead;
@@ -57,9 +57,38 @@ inline void Drop(List& list)
             held->IncRefCount();
         ReleaseNode(node);
         --list.m_kItemCount.m_uiCount;
+        visit(held);
         if (held)
             held->DecRefCount();
     }
+}
+
+inline void Drop(List& list)
+{
+    Drain(list, [](NiRefObject*) {});
+}
+
+// E74E86..E74EF7 searches with a temporary reference, then A5A310
+// appends only missing buffers. Each queued node owns one reference.
+inline void Queue(List& list, NiRefObject* buffer)
+{
+    buffer->IncRefCount();
+    auto* found = list.m_pkHead;
+    while (found && found->m_element != buffer)
+        found = found->m_pkNext;
+    buffer->DecRefCount();
+    if (found)
+        return;
+    buffer->IncRefCount();
+    auto* node = ::new (list.m_kItemCount.Allocate()) Node{nullptr, list.m_pkTail, buffer};
+    buffer->IncRefCount();
+    if (list.m_pkTail)
+        list.m_pkTail->m_pkNext = node;
+    else
+        list.m_pkHead = node;
+    list.m_pkTail = node;
+    ++list.m_kItemCount.m_uiCount;
+    buffer->DecRefCount();
 }
 
 // E760A4 -> E74D40: destruction instead walks next links and clears the
