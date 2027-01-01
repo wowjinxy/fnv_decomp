@@ -593,6 +593,14 @@ int wmain(int argc, wchar_t** argv)
     auto& render = FnvStartup::RendererSettings();
 #if defined(_M_IX86)
     if (render.GetPtr("bUseWaterDisplacements:Water") != &g_011c7ac4 ||
+        render.GetPtr("bUseWaterDepth:Water") != &g_011c7bbc ||
+        render.GetPtr("bUseWaterReflections:Water") != &g_011c7b6c ||
+        render.GetPtr("bUseWaterRefractions:Water") != &g_011c7c60 ||
+        pref.GetPtr("bUseWaterReflections:Water") ||
+        !*g_011c7bbc.Bool() || !*g_011c7b6c.Bool() || !*g_011c7c60.Bool() ||
+        main.GetPtr("uMaxExteriorWaterReflections:Water") != &g_011c7bec ||
+        main.GetPtr("uMaxInteriorWaterReflections:Water") != &g_011c7afc ||
+        *g_011c7bec.Int() != 2 || *g_011c7afc.Int() != 4 ||
         pref.GetPtr("bUseWaterDisplacements:Water") ||
         pref.GetPtr("bTrueIronSights:GamePlay") != &g_011d898c ||
         pref.GetPtr("bGeneralSubtitles:GamePlay") != &g_011d8928 ||

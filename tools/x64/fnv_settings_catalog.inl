@@ -157,7 +157,9 @@ FNV_SETTING(011c7ac4, Prefs, "bUseWaterDisplacements:Water", 1)
 #endif
 FNV_SETTING(011c7b20, Main, "bUseWaterShader:Water", 1)
 FNV_SETTING(011c7b48, Main, "bUseWaterHiRes:Water", 0)
+#if !defined(_M_IX86)
 FNV_SETTING(011c7b6c, Prefs, "bUseWaterReflections:Water", 1)
+#endif
 FNV_SETTING(011d71a0, Main, "bBackgroundNavmeshUpdate:Pathfinding", 1)
 FNV_SETTING(011d73e4, Main, "bUseObstacleAvoidance:Pathfinding", 1)
 FNV_SETTING(011de72c, Main, "sIntroSequence:General", "")

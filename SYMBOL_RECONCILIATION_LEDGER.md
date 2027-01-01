@@ -18501,3 +18501,25 @@ the topic-info, topic and quest field reads on DialogueItem.
   Next: 4E1650 container construction and INI sources before connecting
   CreateWorldWater. The independent game does not link yet.
   Link log SHA256: e94e7a80ec5af6fc210702109b56bbf6fbc322c808edafbe56ae96c76cf1af34.
+
+### 2026-12-31: Win32 water renderer settings (vap359)
+
+* F42360, F423C0 and F42450 register the depth, reflection and
+  refraction switches via 4DE2F0 / 45D180 (Renderer), all enabled.
+  F42600 / F42630 register exterior and interior limits via 45CFE0 /
+  44F560 (Main, 2 and 4). Preserve the separate x64 catalog.
+* Replaced stale per-unit declarations in TES water, script toggles and
+  constructor with the same native settings. The toggle at 4DE2B0
+  writes the byte at +4. Runtime state 011AD86E and 011FF100 and the
+  two copied limits are distinct from the settings themselves.
+* Rebuilt eight units, BSMain (10 members), BSShader (106 members).
+  Win32 /Od and /O2 settings tests passed, including collection identity,
+  defaults, display overrides, startup cells and script-facing values.
+  All 255 Bethesda combinations duplicate-free; 8 and combined retain
+  identical sets of 5,049 / 4,941 unresolved. Gamebryo 14 links; CRT
+  ownership, relocations and initializer execution passed.
+* Strict vs vap358b: 3,020 objects, 106,707 unresolved (-24, none
+  added or increased), 133,977 mentions, zero duplicates, 305 startup
+  blockers unchanged. No game image yet. Next: finish the 4E1650
+  water container and owned-object dependencies before wiring the factory.
+  Link log SHA256: 740d75c7079cbe0407984cb1a0f77d785746595dc6441577ed733128a0774583.
