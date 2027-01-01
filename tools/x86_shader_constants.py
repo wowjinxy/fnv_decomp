@@ -68,7 +68,8 @@ def shader_constants(text, path):
         text = block(text, 'extern "C" char* DAT_0109b220;', 'extern "C" void __cdecl BSTextureSet_RegisterStreamables();', '')
         text = block(text, 'static inline void DecRefStringAA0(', 'struct ProcessingState', '')
         # AA0390's map is the same instantiation as the factory's member.
-        return block(text, 'void* __cdecl NiMallocAA3(', 'class FUN_00aa0390 :', '')
+        return block(text, 'void* __cdecl NiMallocAA3(', 'extern "C" size_t __cdecl strlen(',
+                     '#include "fnv_win32_shader_factory_base.inl"\n\n')
     elif path == PASS:
         text = block(text, 'extern int DAT_0109b220;', 'void __cdecl ResetAndRegister(', '')
         text = block(text, '            if (h->name != DAT_0109b220)', '\n        }',

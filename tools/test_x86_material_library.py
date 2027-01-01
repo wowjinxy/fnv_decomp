@@ -37,8 +37,8 @@ public:
     RefCountedNamedObject* libs[4]{};
     unsigned cursor = 0;
     static NiShaderFactory* GetInstance() { static NiShaderFactory f; return &f; }
-    RefCountedNamedObject* v14() { return libs[cursor = 0]; }
-    RefCountedNamedObject* v15() { return libs[++cursor]; }
+    RefCountedNamedObject* GetFirstLibrary() { return libs[cursor = 0]; }
+    RefCountedNamedObject* GetNextLibrary() { return libs[++cursor]; }
 };
 '''
 

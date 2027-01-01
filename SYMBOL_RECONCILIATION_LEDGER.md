@@ -18948,3 +18948,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   255 duplicate-free combinations. Full game still does not link.
   Next: AA0390 shader factory base and the E92CF0 constructor.
   Link log SHA256: 4f22e28d002bc170e7db258239dc6f20f1068ce4005cf5b0edb50f6d48f4547a.
+
+### 2027-01-01: Win32 shader factory base and interface callers (vap378)
+
+* AA0390 now belongs to NiShaderFactory, replacing an unrelated temporary
+  class. NiRefObject + the 37-bucket fixed-string map initialize before
+  the three null callbacks. Recovered PC table 010A2164 (28 slots):
+  slots 2-15 have real null/false/no-op defaults, 16-27 are pure virtual.
+  Checked the emitted table and all 14 stack-pop widths. AA05A0 dispatches
+  slots 8 and 13 via the global and clears it only if it still names self.
+* AA07A0 checks the cached shader through +24h before requesting a
+  shader via +08h. Library enumeration borrows pointers through +38h/3Ch.
+  E81940 and E819F0 call E91F10, confirmed in both rebuilt callers; this
+  accesses 0126FA0C, not the program factory or the general factory slot.
+* /Od and /O2 passed base construction, lifetime, active and non-active
+  teardown, retained string, callback and map cleanup, factory slots,
+  shader constants, material library and both pooled D3D map tests.
+  Not a D3D factory construction or rendering test. The E92CF0 derived
+  constructor and 010F0CC4 concrete table still need binding.
+* Recompiled 17 units; rebuilt BSMenu (30 members). Strict 3,020-input
+  link vs vap377: unresolved 106,208 -> 106,180; mentions 133,294 ->
+  133,266; 268 startup stops unchanged, zero duplicates. No additions
+  or count changes among remaining names. CRT 10,926/6,925/4,001 and
+  206 descriptors verified. Independent Gamebryo (14) 0/0. BSMenu/8/22
+  unchanged 914/5,028/4,921; all 255 combinations duplicate-free. Full
+  game still does not link. Next: derived D3D methods and program directory
+  forwarding, checking E92EB0 separately from E91F10.
+  Link log SHA256: 8fbfc3fd64ac8cc6aadac8611330e7e4346ac9745bc9435b3de59c63f9c11057.

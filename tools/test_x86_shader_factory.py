@@ -19,7 +19,7 @@ def run():
         method(source(RELEASE), 'void NiShaderFactory_ReleaseAllShaders()'),
         method(source(SHUTDOWN), 'void NiD3DShaderFactory__SDMShutdown()'),
         TEST,
-    ]))
+    ]), headers=('include/NiShaderFactory.h', 'include/NiD3DShaderFactory.h'))
 
 
 SETUP = r'''

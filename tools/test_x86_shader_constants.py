@@ -6,18 +6,22 @@ from x86_av_palette import MAP
 from x86_shader_constants import BASE
 
 
-def run():
-    factory = source(BASE)
+def constant_methods(factory, slot=''):
     assign = (ROOT / 'tools/x64/fnv_native_nistream_strings.cpp').read_text()
     fixed = source(MAP).replace('#include "nitfixedstringmap_decls.h"', '')
     entry = factory[factory.index('class NiGlobalConstantEntry :'):factory.index('// @fnv 0x00aa0400')]
-    check('shader_constants', '\n'.join([
-        SETUP, fixed, 'namespace FnvNif {', method(assign, 'void AssignFixedString('), '}',
-        entry, SLOT, method(source('src/fallout_shared/tesmodeltextureswap.cpp'),
+    return [
+        fixed, 'namespace FnvNif {', method(assign, 'void AssignFixedString('), '}',
+        entry, slot, method(source('src/fallout_shared/tesmodeltextureswap.cpp'),
                             'NiFixedString::NiFixedString(const NiFixedString& other)'),
         method(factory, 'bool __cdecl NiShaderFactory_RegisterGlobalShaderConstant('),
         method(factory, 'bool __cdecl NiShaderFactory_ReleaseGlobalShaderConstant('),
-        TEST,
+    ]
+
+
+def run():
+    check('shader_constants', '\n'.join([
+        SETUP, *constant_methods(source(BASE), SLOT), TEST,
     ]), headers=('include/NiFixedString.h',))
 
 

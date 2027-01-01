@@ -11,10 +11,32 @@ PROGRAM = DX + 'nid3dshaderprogram'
 CREATOR = PROGRAM + 'creator'
 HEADER = '#include "fnv_win32_shader_factory.h"\n'
 SLOT = '#include "fnv_win32_shader_slot.h"\n'
+MATERIAL = BASE.replace('nishaderfactory.cpp', 'nisingleshadermaterial.cpp')
+LIBRARY = MATERIAL.replace('material.cpp', 'materiallibrary.cpp')
 
 
 def shader_factory(text, path):
+    if path == 'include/NiShaderFactory.h':
+        text = edit(text, 'class ShaderForUnload;', 'class NiShader;\nclass NiShaderLibrary;')
+        return block(text, '    virtual ~NiShaderFactory();', '    static NiShaderFactory*',
+                     '#include "fnv_win32_shader_factory_slots.inl"\n\n')
+    if path == MATERIAL:
+        text = edit(text, 'reinterpret_cast<NiShader*>(factory->Create(apcString, -1, 0))',
+                    'factory->RetrieveShader(apcString, ~0u, false)')
+        text = edit(text, 'reinterpret_cast<NiShader*>(pManager->Create(h, uiMaterialExtraData, 1))',
+                    'pManager->RetrieveShader(h, uiMaterialExtraData, true)')
+        return block(text, '                // The shared factory', '                    return m_spCachedShader;',
+                     '                if (pManager->IsDefaultImplementation(pCached))\n')
+    if path == LIBRARY:
+        # This unit's descriptor view reads the borrowed library's slot 5.
+        for owner, first, following in (('pkFactory', 3, 3), ('factory', 1, 2)):
+            for slot, method, count in ((14, 'GetFirstLibrary', first), (15, 'GetNextLibrary', following)):
+                text = edit(text, f'{owner}->v{slot}()',
+                            f'reinterpret_cast<RefCountedNamedObject*>({owner}->{method}())', count)
+        return text
     if path == BASE:
+        text = edit(text, 'ms_pShaderFactory->v8();', 'ms_pShaderFactory->RemoveAllShaders();')
+        text = edit(text, 'ms_pShaderFactory->v13();', 'ms_pShaderFactory->RemoveAllLibraries();')
         return block(text, 'struct ShaderFactorySlot : NiShaderFactory', '// Constructor 0x00aa00d0',
                      SLOT + 'NiShaderFactory* NiShaderFactory::ms_pShaderFactory = nullptr;\n\n')
     if path == REPORT:
@@ -29,7 +51,11 @@ def shader_factory(text, path):
     elif path == RELEASE:
         text = edit(text, 'extern void* DAT_011f6044;\n', SLOT)
         return block(text, '    if (DAT_011f6044)', '\n}',
-                     '    if (auto* factory = ShaderFactorySlot::Get())\n        factory->v8();')
+                     '    if (auto* factory = ShaderFactorySlot::Get())\n        factory->RemoveAllShaders();')
+    elif path == DX + 'nid3dshaderinterface.cpp':
+        # E81940 and E819F0 call the same E91F10 as the shader client.
+        text = edit(text, 'NiD3DShaderFactory::GetShaderFactory()',
+                    'static_cast<NiD3DShaderFactory*>(NiD3DShaderFactory_GetD3DShaderFactory())', 2)
     elif path == FACTORY:
         text = edit(text, 'extern void* DAT_0126fa0c;\nextern void* DAT_011f6044;\n',
                     'NiD3DShaderFactory* FnvShaderFactory::d3d = nullptr;\n')
