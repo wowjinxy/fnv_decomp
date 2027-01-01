@@ -31,21 +31,39 @@ extern void (*DAT_011f9f40[16])(), (*DAT_011f9f80[16])();
 
 
 def dispatch(text):
-    text = block(text, 'typedef bool(__cdecl* FUN_00b63f10_Handler)',
-                 'extern FUN_00b63f10_Kind g_011f49d8;', '')
-    text = edit(text, 'extern FUN_00b63f10_Handler g_011f9f80[];\n', '')
-    for name in ('m_0c;', 'm_24;', 'c0 = p9c->m_24;', 'a8 = p9c->m_0c;'):
-        text = edit(text, '    int ' + name, '    void* ' + name)
-    text = edit(text, 'FUN_00b63f10_Handler fn = g_011f9f80[m_19c];',
-                'auto fn = DAT_011f9f80[m_19c];')
-    text = edit(text, 'return g_011f9f80[0](', 'return DAT_011f9f80[0](')
-    return text + '''
-static_assert(offsetof(FUN_00b63f10_CH, m_19c) == 0x19c);
-static_assert(offsetof(FUN_00b63f10_Arg, m_9c) == 0x9c);
-static_assert(offsetof(FUN_00b63f10_Sub9C, m_0c) == 0xc);
-static_assert(offsetof(FUN_00b63f10_Sub9C, m_20) == 0x20);
-static_assert(offsetof(FUN_00b63f10_Sub9C, m_24) == 0x24);
-static_assert(offsetof(FUN_00b63f10_Target, m_3c) == 0x3c);
+    # This TU contains only the B63F10 receiver view, not the pooled
+    # list cleanup at B63E90 (which is already in BSBatchRenderer).
+    if text.count('// @fnv ') != 1 or '// @fnv 0x00b63f10' not in text:
+        raise ValueError('Review B63F10 ownership')
+    return '''#include "BSShaderAccumulator.h"
+#include "NiGeometry.h"
+#include "BSDismemberSkinInstance.h"
+
+static_assert(offsetof(BSShaderAccumulator, eRenderMode) == 0x19c);
+static_assert(offsetof(NiGeometry, m_PropertyState) == 0x9c);
+static_assert(offsetof(NiGeometry, m_PropertyState) + offsetof(NiPropertyState, m_aspProps) + 3 * sizeof(void*) == 0xa8);
+static_assert(offsetof(NiGeometry, m_spSkinInstance) == 0xbc && offsetof(NiGeometry, m_spShader) == 0xc0);
+static_assert(offsetof(BSDismemberSkinInstance, bVisiblePartitions) == 0x3c);
+
+// @fnv 0x00b63f10
+bool BSShaderAccumulator::RegisterObject(NiGeometry* geometry)
+{
+    auto* skin = geometry->m_spSkinInstance.m_pObject;
+    if (skin && skin->GetRTTI() == &BSDismemberSkinInstance::ms_kRTTI &&
+        !static_cast<BSDismemberSkinInstance*>(skin)->bVisiblePartitions)
+        return true;
+
+    auto* shader = geometry->m_spShader;
+    auto& state = geometry->m_PropertyState;
+    auto* property = state.m_aspProps[3];
+    if (!shader || !property)
+        return true;
+
+    auto callback = DAT_011f9f80[eRenderMode];
+    if (!callback)
+        callback = DAT_011f9f80[0];
+    return callback(this, geometry, &state, property, shader);
+}
 '''
 
 
@@ -83,6 +101,24 @@ static_assert(offsetof(NodePoolView, m_uiCount) == 0 && sizeof(NodePoolView) == 
 
 def submit(text):
     text = finish(text, False)
+    # Slots A8/AC follow the inherited A4 Sort. Don't leave the same
+    # declarations on the local subclass: that would move both slots.
+    text = block(text, '    virtual void PreparePasses();', '    void BSShaderAccumulator_ClearBloodSplatter();', '')
+    text = edit(text, '    void BSShaderAccumulator_FinishAccumulating();\n', '')
+    text = edit(text, 'void ShaderAccumulatorLocal::BSShaderAccumulator_FinishAccumulating()',
+                'void BSShaderAccumulator::FinishAccumulating()')
+    text = edit(text, '    PreparePasses();\n    FinishPasses();',
+                '    FinishAccumulatingPreResolveDepth();\n    FinishAccumulatingPostResolveDepth();')
+    text = edit(text, 'void ShaderAccumulatorLocal::ApplyRenderMode()',
+                'void BSShaderAccumulator::FinishAccumulatingPreResolveDepth()')
+    text = edit(text, 'void ShaderAccumulatorLocal::BSShaderAccumulator_FinishAccumulatingPostResolveDepth()',
+                'void BSShaderAccumulator::FinishAccumulatingPostResolveDepth()')
+    text = edit(text, '*(int*)((char*)this + 0x19c)', 'eRenderMode', 2)
+    text = edit(text, '*(unsigned int*)((char*)this + 0x19c)', 'eRenderMode', 2)
+    text = edit(text, '*(int*)((char*)NiRenderer::ms_pRenderer + 0xc) = 0;',
+                'static_assert(offsetof(NiRenderer, m_pkCurrProp) == 0xc);\n'
+                '    NiRenderer::ms_pRenderer->m_pkCurrProp = nullptr;')
+    text = edit(text, '((NiAccumulator*)this)->ClearCamera();', 'ClearCamera();')
     text = view(text, 'BSShaderAccumulator_FinishAccumulating_WaterDepth', 'AccumWIP', 'apAccumulator')
     text = edit(text, 'extern void(__cdecl* DAT_011f9f40[])(void*);\n', '')
     text = edit(text, 'void __cdecl ProcessCommands(void* a, void* b, void* c, void* d, void* e);\n', '')

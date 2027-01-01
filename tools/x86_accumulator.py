@@ -16,8 +16,12 @@ def accumulator(text, path):
         # Every PC allocation of the 0x280-byte class goes to 00AA13E0;
         # let NiMemObject supply both allocation and sized unwind delete.
         text = block(text, '    static void* __cdecl operator new(size_t uiSize);',
-                     '    void ClearActivePasses();', '''    bool vf9c(unsigned object) override; // AddShared
+                     '    void ClearActivePasses();', '''    void FinishAccumulating() override;
+    bool RegisterObject(NiGeometry* geometry) override;
+    bool vf9c(unsigned object) override; // AddShared
     void vfa0() override; // ClearSharedMap
+    virtual void FinishAccumulatingPreResolveDepth();
+    virtual void FinishAccumulatingPostResolveDepth();
 ''')
         return edit(text, '    BSOcclusionQuery** ppOcclusionQuery;', '    RenderQuery** ppOcclusionQuery;')
     if path == MANAGER:

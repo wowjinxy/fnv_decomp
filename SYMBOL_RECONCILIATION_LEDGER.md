@@ -18735,3 +18735,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates across 255 combinations. No game executable. Next: connect
   B63F10 and B63070 to the verified virtual slots ahead of B660D0.
   Link log SHA256: 4aff4fe373cd1f12fd7e2b800071e4427a6077f29427e1c6d6678317135f05e6.
+
+### 2026-12-31: Win32 accumulator geometry registration and finish dispatch (vap369)
+
+* Moved PC B63F10 (+98) and B63070 (+90) to BSShaderAccumulator.
+  Registration checks the exact BSDismemberSkinInstance RTTI (011F49D8)
+  and visibility byte +3C; read geometry skin +BC, shader +C0 and
+  property state +9C (slot 3 at +A8). Preserve the five callback
+  arguments, zero-index fallback and skip result. No new RTTI storage.
+* Verified pre/post order (+A8/+AC), the +19C mode reads in B66520
+  and B66570, standard-pass selection and renderer +0C / camera cleanup.
+  Rebuilt 123/2756/2926. /Od and /O2 callback, room map and accumulator
+  tests passed, including non-dismember skins and empty modes. Callback
+  tests exercise production methods against fixture fields, not rendering.
+* Strict vs vap368: 3,020 inputs; 106,552 unresolved (-1), 133,803
+  mentions (-1), no new or increased names, zero duplicates. Removed
+  only the B63F10 local RTTI import. Same 301 startup blockers. CRT
+  and 14-provider Gamebryo passed. BSShader (106 objects) and 8/22
+  probes unchanged at 3,279 and 5,038/4,931 respectively; all 255
+  combinations duplicate-free. No game executable. Next: verify the
+  remaining +B0 slot and member lifetimes before connecting B660D0.
+  Link log SHA256: 193ce4c1ac5addda50bc5c74b75d96c39dc075d1a70a506c0752be09d9d50871.

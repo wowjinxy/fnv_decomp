@@ -20,9 +20,42 @@ def run():
 
 struct BSShaderManager { static void SetRenderMode(unsigned); };
 unsigned DAT_011f91b8;
-struct ShaderAccumulatorLocal {
-    unsigned pad[0x19c / 4], eRenderMode;
-    void ApplyRenderMode();
+// Exercise the generated methods on observable fields without constructing a
+// renderer or the still-unlinked full accumulator.
+struct Skin {
+    virtual const void* GetRTTI() const { return nullptr; }
+};
+struct BSDismemberSkinInstance : Skin {
+    static const int ms_kRTTI = 0;
+    unsigned char bVisiblePartitions;
+    const void* GetRTTI() const override { return &ms_kRTTI; }
+};
+const int BSDismemberSkinInstance::ms_kRTTI;
+struct NiGeometry {
+    struct { void* m_aspProps[7]; } m_PropertyState;
+    struct { Skin* m_pObject; } m_spSkinInstance;
+    void* m_spShader;
+};
+struct NiRenderer {
+    static NiRenderer* ms_pRenderer;
+    unsigned pad[3];
+    void* m_pkCurrProp;
+};
+static NiRenderer renderer;
+NiRenderer* NiRenderer::ms_pRenderer = &renderer;
+struct BSShaderAccumulator {
+    int eRenderMode;
+    bool camera;
+    void ClearCamera() { assert(!renderer.m_pkCurrProp); camera = false; }
+    bool RegisterObject(NiGeometry*);
+    void FinishAccumulating();
+    virtual void FinishAccumulatingPreResolveDepth();
+    virtual void FinishAccumulatingPostResolveDepth();
+};
+struct Ordered : BSShaderAccumulator {
+    unsigned order = 0;
+    void FinishAccumulatingPreResolveDepth() override { assert(!order); ++order; }
+    void FinishAccumulatingPostResolveDepth() override { assert(order == 1); ++order; }
 };
 static unsigned calls, sequence, empty;
 static void* args[5];
@@ -50,19 +83,16 @@ void fnv_00b65c60::BSShaderAccumulator_FinishAccumulating_Standard_PostResolveDe
         method(accum, 'void __cdecl BSShaderAccumulator_FinishAccumulating_Standard('),
         accum[accum.index('struct NodePoolView'):accum.index('struct V42\n')],
         method(submit, 'bool __cdecl ThisCall_Ret1('),
-        method(submit, 'void ShaderAccumulatorLocal::ApplyRenderMode('),
+        method(submit, 'void BSShaderAccumulator::FinishAccumulatingPreResolveDepth('),
+        method(submit, 'void BSShaderAccumulator::FinishAccumulatingPostResolveDepth('),
+        method(submit, 'void BSShaderAccumulator::FinishAccumulating('),
         method(submit, 'bool __cdecl BSShaderAccumulator_RegisterObject_ConstAlpha('),
         submit[submit.index('struct B64440Q\n'):submit.index('// @fnv 0x00b64440')],
         'struct RSPacket { unsigned m_uiFlags2; };',
         submit[submit.index('struct RSResponse\n'):submit.index('\n};', submit.index('struct RSResponse\n')) + 3],
         method(submit, 'bool __cdecl Object_ProcessAndReturnValue_00b64440('),
-        dispatch[dispatch.index('struct FUN_00b63f10_Kind\n'):],
+        method(dispatch, 'bool BSShaderAccumulator::RegisterObject('),
         r'''
-FUN_00b63f10_Kind g_011f49d8;
-void FUN_00b63f10_Target::vf00() {}
-void FUN_00b63f10_Target::vf04() {}
-const void* FUN_00b63f10_Target::GetKind() { return &g_011f49d8; }
-
 int main() {
     for (auto& f : DAT_011f9f40) f = RenderAccumulationPasses;
     for (auto& f : DAT_011f9f80) f = ThisCall_Ret1;
@@ -78,56 +108,69 @@ int main() {
     finish[12]=RenderAccumulationPasses; finish[13]=DAT_011f9f40[13]; assert(finish[13]);
     finish[14]=BSShaderAccumulator_FinishAccumulating_WaterDepth;
     assert(DAT_011f9f3c == reg[0] && DAT_011f9f38 == finish[0]);
-    ShaderAccumulatorLocal accumulator{};
+    Ordered ordered;
+    ordered.FinishAccumulating();
+    assert(ordered.order == 2);
+    BSShaderAccumulator accumulator{};
     for (unsigned mode=0; mode<16; ++mode) {
         assert(DAT_011f9f80[mode] == reg[mode] && DAT_011f9f40[mode] == finish[mode]);
         sequence = empty = 0;
         accumulator.eRenderMode = mode;
-        accumulator.ApplyRenderMode();
+        renderer.m_pkCurrProp = &accumulator;
+        accumulator.camera = true;
+        accumulator.FinishAccumulatingPreResolveDepth();
         assert(DAT_011f91b8 == mode);
         assert(DAT_011f9f3c == (reg[mode] ? reg[mode] : reg[0]));
         assert(DAT_011f9f38 == (finish[mode] ? finish[mode] : finish[0]));
         assert(empty == (mode == 13));
         assert(sequence == (!mode ? 1 : mode == 13 ? 0 : finish[mode] ? mode : 2));
+        assert(accumulator.camera && renderer.m_pkCurrProp);
+        accumulator.FinishAccumulatingPostResolveDepth();
+        assert(!accumulator.camera && !renderer.m_pkCurrProp);
+        if (!mode) assert(sequence == 2);
     }
 
-    FUN_00b63f10_CH receiver{};
-    FUN_00b63f10_Arg arg{};
-    auto& state = arg.m_9c;
-    assert(receiver.DispatchHandler(&arg) && !calls);
+    BSShaderAccumulator receiver{};
+    NiGeometry arg{};
+    auto& state = arg.m_PropertyState;
+    assert(receiver.RegisterObject(&arg) && !calls);
     RSResponse shader{};
-    state.m_24 = &shader;
-    assert(receiver.DispatchHandler(&arg) && !calls);
+    arg.m_spShader = &shader;
+    assert(receiver.RegisterObject(&arg) && !calls);
     RSPacket packet{};
-    state.m_0c = &packet;
-    state.m_24 = nullptr;
-    assert(receiver.DispatchHandler(&arg) && !calls);
-    state.m_24 = &shader;
-    FUN_00b63f10_Target cull{};
-    cull.m_3c = 0;
-    state.m_20 = &cull;
-    assert(receiver.DispatchHandler(&arg) && !calls);
-    cull.m_3c = 1;
-    receiver.m_19c = 12;
-    assert(!receiver.DispatchHandler(&arg) && calls == 1);
+    state.m_aspProps[3] = &packet;
+    arg.m_spShader = nullptr;
+    assert(receiver.RegisterObject(&arg) && !calls);
+    arg.m_spShader = &shader;
+    BSDismemberSkinInstance cull{};
+    cull.bVisiblePartitions = 0;
+    arg.m_spSkinInstance.m_pObject = &cull;
+    assert(receiver.RegisterObject(&arg) && !calls);
+    cull.bVisiblePartitions = 1;
+    receiver.eRenderMode = 12;
+    assert(!receiver.RegisterObject(&arg) && calls == 1);
     assert(args[0]==&receiver && args[1]==&arg && args[2]==&state && args[3]==&packet && args[4]==&shader);
-    receiver.m_19c = 11;
-    assert(receiver.DispatchHandler(&arg) && calls == 1);
-    receiver.m_19c = 8;
+    Skin ordinary;
+    arg.m_spSkinInstance.m_pObject = &ordinary;
+    assert(!receiver.RegisterObject(&arg) && calls == 2);
+    arg.m_spSkinInstance.m_pObject = nullptr;
+    receiver.eRenderMode = 11;
+    assert(receiver.RegisterObject(&arg) && calls == 2);
+    receiver.eRenderMode = 8;
     shader.m_iType = 0x16;
-    assert(receiver.DispatchHandler(&arg) && calls == 1);
+    assert(receiver.RegisterObject(&arg) && calls == 2);
     shader.m_iType = 0;
-    assert(!receiver.DispatchHandler(&arg) && calls == 2);
+    assert(!receiver.RegisterObject(&arg) && calls == 3);
 
     B64440Q bound{};
     B64440A2 geom{};
     geom.m_b8 = &bound;
     packet.m_uiFlags2 = 0x40000;
     auto check = [&] { return reg[9](&receiver,&geom,&state,&packet,&shader); };
-    bound.m_1c = 49.99f; assert(check() && calls == 2);
-    bound.m_1c = 50; assert(!check() && calls == 3);
-    packet.m_uiFlags2 = 0; assert(check() && calls == 3);
-    packet.m_uiFlags2 = 0x40000; shader.m_iType = 0x16; assert(check() && calls == 3);
+    bound.m_1c = 49.99f; assert(check() && calls == 3);
+    bound.m_1c = 50; assert(!check() && calls == 4);
+    packet.m_uiFlags2 = 0; assert(check() && calls == 4);
+    packet.m_uiFlags2 = 0x40000; shader.m_iType = 0x16; assert(check() && calls == 4);
     struct Node { Node *next, *prev; void* data; };
     struct List { unsigned pad[3]; Node *first, *last; NodePoolView pool; } list{};
     assert(reg[10](&list,&arg,nullptr,nullptr,nullptr) && !list.pool.m_uiCount);
