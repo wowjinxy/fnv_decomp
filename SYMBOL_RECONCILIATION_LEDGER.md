@@ -18843,3 +18843,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   (14) 0/0, unchanged 8/22 probes 5,028/4,921, no affected archive
   members; all 255 combinations duplicate-free.
   Link log SHA256: a8d0709d1d1e5237be264ee05fc954b17f171cd9001733ec268efce180440c88.
+
+### 2027-01-01: Win32 loader constructors (vap374)
+
+* Replaced eight mismatched constructor references with verified providers:
+  NiSourceTexture, NiGeometry for lines, NiGeometryData for line data,
+  NiTriShape for segmented shapes, NiObject for screen polygon and morph
+  data, NiInterpController for tread, NiFlipController for creation/clone.
+  Preserved outstanding derived table references and allocation failures.
+* Seven recompiled Win32 objects; inspected constructor and allocator
+  relocations. Recording constructor tests exercised all eight generated
+  factories /Od and /O2 (including sentinel bytes and allocation failure).
+  Registry, triangle object/loader, frustum, texture maps and animation
+  factory checks passed in both modes. A scanner held test images open
+  after successful exits. Both modes now run before cleanup with a shared
+  bounded retry; cleaned the interrupted temporary folders on E:.
+* Strict 3,020-input link vs vap373: 106,325 -> 106,317 unresolved,
+  133,428 -> 133,420 mentions, six-step startup 281 -> 273. Same eight
+  names removed in both sets; no additions or other mention changes,
+  zero duplicates. CRT owners/registrations/values 10,926/6,925/4,001,
+  205 RTTI records checked. Gamebryo (14) 0/0. No affected archive members;
+  8/22 probes unchanged 5,028/4,921; all 255 combinations duplicate-free.
+  Still no game image. Next: NiMain shader constant map init/shutdown
+  A9C2A0/A9FDA0, distinct from the A9BA80 attribute registration.
+  Link log SHA256: 03d86c49a01fcfcea5fb93ba972548cc7885bda692e69c85ba327ced4d93cd11.

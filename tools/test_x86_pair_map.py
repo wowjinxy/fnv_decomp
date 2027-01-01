@@ -1,6 +1,7 @@
 """Win32 production 64-bit pair map: storage, collisions and erase order."""
 from pathlib import Path
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 
 from build_x64 import ROOT, find_msvc
@@ -40,14 +41,23 @@ def check(name, code, headers=(), *, native_allocator=False, companions=()):
             generated = work / 'generated'
             prepare_selected_tree(ROOT, generated, [], 'x86')
             extra = ['/Zc:sizedDealloc-', compile_allocator(cl, env, work, generated)]
-        for mode in ('Od', 'O2'):
-            exe = work / (mode + '.exe')
-            subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + mode,
-                            '/I' + str(work), '/I' + str(ROOT / 'tools/x64'), '/I' + str(ROOT / 'include'),
-                            *extra, *sources, '/Fe:' + str(exe)], cwd=work, env=env, check=True)
-            subprocess.run([exe], cwd=work, env=env, timeout=10, check=True)
-            release_image(exe)
-            print('Win32', mode, name, 'passed')
+        images = []
+        try:
+            for mode in ('Od', 'O2'):
+                exe = work / (mode + '.exe')
+                subprocess.run([cl, '/nologo', '/MT', '/EHsc', '/std:c++17', '/' + mode,
+                                '/I' + str(work), '/I' + str(ROOT / 'tools/x64'), '/I' + str(ROOT / 'include'),
+                                *extra, *sources, '/Fe:' + str(exe)], cwd=work, env=env, check=True)
+                images.append(exe)
+                subprocess.run([exe], cwd=work, env=env, timeout=10, check=True)
+                print('Win32', mode, name, 'passed', flush=True)
+        finally:
+            # Both modes have distinct paths. Let the first image finish
+            # scanning while the second runs. A scanner can hold an image
+            # for over three minutes; share one deadline across both.
+            deadline = time.monotonic() + 240
+            for exe in images:
+                release_image(exe, timeout=max(0, deadline - time.monotonic()))
 
 
 def run():

@@ -11,9 +11,9 @@ from x64_vector_checks import OWNER, VECTOR, NORMAL, QUAT, MATRIX, MAPPER, ROTAT
 from x64_sources import prepare_selected_tree
 
 
-def release_image(exe):
+def release_image(exe, *, timeout=5):
     # Windows can retain the image briefly after a process exits.
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + timeout
     while True:
         try:
             exe.unlink()
