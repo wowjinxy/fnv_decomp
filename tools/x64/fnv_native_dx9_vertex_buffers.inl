@@ -1,4 +1,7 @@
 #include "fnv_dx9_vertex_buffers.h"
+#if defined(_M_IX86)
+#include "fnv_native_allocator.h"
+#endif
 #include "NiColorA.h"
 #include "NiPoint2.h"
 #include <d3d9.h>
@@ -55,7 +58,20 @@ struct NiDX9VertexBufferManager::State {
         std::uint64_t serial = 0;
     };
     explicit State(IDirect3DDevice9& value) : device(value) { device.AddRef(); }
-    ~State() { streams.clear(); device.Release(); }
+    ~State() {
+#if defined(_M_IX86)
+        _NiFree_00aa10f0(staging);
+#endif
+        streams.clear();
+        device.Release();
+    }
+#if defined(_M_IX86)
+    std::recursive_mutex upload;
+    char* staging = nullptr;
+    unsigned capacity = 0;
+    void* locked = nullptr;
+    unsigned size = 0;
+#endif
 
     IDirect3DDevice9& device;
     std::unordered_map<DWORD, Stream> streams;
@@ -73,6 +89,41 @@ NiDX9VertexBufferManager::~NiDX9VertexBufferManager()
     DestroyDefaultBuffers();
     delete m_state;
 }
+
+#if defined(_M_IX86)
+// E8BFF0 / E8C0D0. Lock the device first. The scratch copy belongs to
+// the manager, so serialize its use from here until copy-back.
+char* NiDX9VertexBufferManager::LockVB(IDirect3DVertexBuffer9* buffer,
+    unsigned offset, unsigned size, unsigned flags)
+{
+    void* target = nullptr;
+    if (FAILED(buffer->Lock(offset, size, &target, flags)))
+        return nullptr;
+    auto& state = *m_state;
+    state.upload.lock();
+    if (state.capacity < size)
+    {
+        _NiFree_00aa10f0(state.staging);
+        state.staging = static_cast<char*>(_NiMalloc_00aa1070(size));
+        state.capacity = size;
+    }
+    state.locked = target;
+    state.size = size;
+    if (!(flags & (D3DLOCK_DISCARD | D3DLOCK_NOOVERWRITE)))
+        std::memcpy(state.staging, target, size);
+    return state.staging;
+}
+
+bool NiDX9VertexBufferManager::UnlockVB(IDirect3DVertexBuffer9* buffer)
+{
+    auto& state = *m_state;
+    std::memcpy(state.locked, state.staging, state.size);
+    state.locked = nullptr;
+    state.size = 0;
+    state.upload.unlock();
+    return SUCCEEDED(buffer->Unlock());
+}
+#endif
 
 NiDX9VertexBufferManager::DynamicSlice NiDX9VertexBufferManager::PackTransformedVB(unsigned count,
     const NiPoint2* positions, const NiColorA* colors, const NiPoint2* uv)

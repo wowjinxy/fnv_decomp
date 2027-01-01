@@ -44,6 +44,10 @@ public:
     DynamicSlice PackTransformedVB(unsigned count, const NiPoint2* positions,
                                    const NiColorA* colors, const NiPoint2* uv);
     bool BindDynamic(const DynamicSlice&);
+#if defined(_M_IX86)
+    char* LockVB(IDirect3DVertexBuffer9*, unsigned offset, unsigned size, unsigned flags);
+    bool UnlockVB(IDirect3DVertexBuffer9*);
+#endif
     void EndFrame();
     void DestroyDefaultBuffers();
 

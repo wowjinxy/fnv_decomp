@@ -159,6 +159,7 @@ from x86_startup_constructors import startup_constructors
 from x86_shader_map_names import shader_map_names
 from x86_keyframe_manager import keyframe_manager
 from x86_shader_packing import shader_packing
+from x86_shader_declaration import shader_declaration
 from x86_scene_basis import scene_basis
 from x86_camera_aim import camera_aim
 from x86_camera_stream import camera_stream
@@ -2276,6 +2277,7 @@ def port_source(source, relative, arch='x64'):
         result = shader_map_names(result, relative)
         result = keyframe_manager(result, relative)
         result = shader_packing(result, relative)
+        result = shader_declaration(result, relative)
     return result
 
 

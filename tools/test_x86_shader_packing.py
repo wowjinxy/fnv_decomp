@@ -6,7 +6,7 @@ from test_x86_pair_map import check
 from x86_shader_packing import PACKERS, OWNER
 
 
-def run():
+def packing_sources():
     assert '#include "fnv_win32_shader_packing.inl"' in source(OWNER)
     unit = source(PACKERS)
     assert 'cb_e7' not in unit and 'DAT_010ee898' not in unit
@@ -15,7 +15,7 @@ def run():
                 'e79d00 e78880 e78910 e78a70 e79f40 e7a0a0 '
                 'e77950 e77b50 e77d00 e77eb0 e78060 e78210 e783b0 '
                 'e76c30 e76e30 e77010 e771f0 e773b0 e77590 e77770').split()
-    parts = [SETUP, next(line for line in unit.splitlines() if line.startswith('struct CopyFill {'))]
+    parts = [next(line for line in unit.splitlines() if line.startswith('struct CopyFill {'))]
     for helper in ('static inline unsigned int PackColor_e78910(', 'static inline void S00e783b0_Pad('):
         parts.append(method(unit, helper))
     parts.append(next(line for line in unit.splitlines() if line.startswith('inline unsigned short minimum(')))
@@ -32,7 +32,11 @@ def run():
     parts.append('#include "fnv_win32_default_packing.inl"')
     parts.append('static const FnvPacking::Converter pc[] = {FnvPacking::NoData,\n' + ',\n'.join(expected) + '};')
     parts.append(unit[unit.index('struct E7Descriptor {'):unit.index('// Maps key to two output values,', unit.index('struct E7Descriptor {'))])
-    check('shader_packing', '\n'.join(parts + [CHECKS]))
+    return '\n'.join(parts)
+
+
+def run():
+    check('shader_packing', '\n'.join([SETUP, packing_sources(), CHECKS]))
 
 
 SETUP = r'''

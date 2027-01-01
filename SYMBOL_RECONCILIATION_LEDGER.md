@@ -19225,3 +19225,32 @@ the topic-info, topic and quest field reads on DialogueItem.
   All 255 Bethesda combinations duplicate-free. Full link still fails.
   Next: CreateErrorShader, E909E0 construction / E90A50 initialization.
   Link log SHA256: e58b9f39495720a440f7fea55f356667aa634ab901a5011cdd38e267d7ff6290.
+
+### 2027-01-01: Win32 DX9 shader declaration and vertex uploads (vap387)
+
+* E90970 needs a working one-stream FLOAT3 position declaration. Connected
+  E76320/E78BD0 register and stream construction, E766F0 RTTI, E76350
+  semantic dispatch, E765E0 lazy stride and E76610/20 software mode.
+  Matched 46 slots in both 010EE7CC and 010EE70C, including the abstract
+  base defaults. E78510/E78BE0 clear released pointers in PC order.
+* Replaced Shader767's private E76770 and shadow E78C60 with the class
+  methods. Slot 43 is a nine-argument member (ret 24h). Use real geometry
+  group release/create, E8F040 COM exchange, E7A200 conversion, A855F0
+  skinning path and native VB manager state. E8BFF0/E8C0D0 stage updates
+  between Lock and Unlock; preserve existing bytes except on discard or
+  no-overwrite. No access to legacy offsets in the native manager.
+* /Od and /O2: recording-device tests cover all 15 semantics, invalid
+  inputs, lazy creation and retry, D3DDECL_END, caller storage, chip
+  reuse, masked and full uploads, unlock failure, skinning argument
+  order and reference balance. Production packing and geometry group
+  regressions passed. Not a GPU render or a test of skin deformation.
+* Five recompiled units; strict 3,020-object link vs vap386: 105,825 ->
+  105,805 unresolved (-20), 131,903 -> 131,883 mentions (-20); no
+  additions/increases, 0 duplicates, unchanged 261 startup blockers.
+  Declaration object has no outstanding imports. CRT 10,926/6,925/4,001,
+  211 descriptor checks and independent Gamebryo 16 (0/0) passed.
+  No modular inputs changed; BSShader / Bethesda 8 / combined 8+16
+  identical sets 3,268/5,027/4,886, no duplicates. Full link still fails.
+  Next: E90850 pass / texture stage, E806C0 shader teardown, E909E0
+  and E90A50 on CreateErrorShader. No x64 build or game startup tested.
+  Link log SHA256: 99a38433f459276fd32fd887c9f40639c7749d117bb19fe7850cffa660079de6.
