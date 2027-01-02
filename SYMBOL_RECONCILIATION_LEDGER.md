@@ -19772,3 +19772,30 @@ the topic-info, topic and quest field reads on DialogueItem.
   zero new names or duplicates. Startup 239 -> 238 (-1; 5,385 sections).
   Still LNK1120, not a launch test. Next: TES::PreloadForms at 45A1E0.
   Link log SHA256: 3e936378d938d297775fb68feaf73707309c2d26b0c4d256c36d6e8e2ccbcec7.
+
+### 2027-01-02: Win32 form and weapon preload (vap409 -> vap410)
+
+- 86D2E6 -> 45A1E0, 450863 -> 45A350: keep the TES +AC task
+  independent of +A4 addon and +A8 decal. Use the existing +180
+  body part list and typed 011CA278 default Fists weapon. The rebuilt
+  object calls the +30 preloadable at v+10, then 525510 with scope off.
+  vap409 cleared 11 names but exposed three existing dependencies on
+  the six-step trace (238 -> 240); do not stop at the wrapper.
+- 4AD010 tests +100 bit 4. 525A90 reads +B4 from the current ammo
+  before the +118 fallback; GetCurrentAmmo(Actor*) is still unresolved.
+  At 525510 use the real preloadable bases (COFF +54 and +18, v+10)
+  and the common model loader. 47769B, 444DFF and 525583 all reach
+  the 45C6B0 LOD switch. No consumers stranded by removing the three
+  old private entry points. No missing name or mention increases.
+- Four units compiled; 12 fresh inputs matched. /Od and /O2 tests
+  particle_manager and weapon_preload passed: independent queue ownership,
+  repeated entry and teardown, sparse list, default weapon last, all
+  256 type and flag bytes, projectile selection and dispatch order.
+  Ammo selection and resource sinks are controlled in the latter test.
+  CRT 10,926/6,925/4,001 and 215 descriptors passed. No archive members
+  changed; Gamebryo 16 0/0; eight and 8+16 4,963/4,822, zero duplicates.
+- Strict Win32 vs vap408: 105,382 -> 105,366 (-16), mentions 131,396 ->
+  131,375, zero duplicates. Startup 238 -> 237 (5,390 sections); all
+  three intermediate stops cleared. Still LNK1120, not a launch test.
+  Next: main's PreloadDecalData vs BSTempEffectSimpleDecal at 68B3E0.
+  Link log SHA256: 5f60ffb10393fe5f5d5245a860e1814683ade1988d7eefbb9b04a907bf6b383f.

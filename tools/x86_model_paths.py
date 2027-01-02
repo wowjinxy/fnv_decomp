@@ -57,16 +57,98 @@ static_assert(offsetof(ScriptOwner, model) == 0x18);
 
 
 def model_paths(text, path):
+    if path == 'src/fallout_shared/tesobjectweap_decls.h':
+        return block(text, '// pdb: class ModelLoader, size 0x30', '#include "../../include/TES.h"', API)
+    if path == 'src/fallout_shared/tesobjectweap.cpp':
+        text = block(text, '// BGSProjectile and BGSImpactDataSet reached', '// @fnv 0x00525510', '''
+static_assert(offsetof(TESObjectWEAP, data) + offsetof(WeaponProperties, cFlags) == 0x100);
+static_assert(offsetof(TESObjectWEAP, data) + offsetof(WeaponProperties, pProjectile) == 0x118);
+static_assert(offsetof(TESAmmo, NVdata) + offsetof(AmmoProjectileData, m_pProjectile) == 0xb4);
+static_assert(offsetof(TESObjectWEAP, ShellCasingModel) == 0x1d0);
+static_assert(offsetof(TESObjectWEAP, ScopeModel) == 0x1e8);
+static_assert(offsetof(TESObjectWEAP, pImpactDataSet) == 0x24c);
+
+// @fnv 0x004ad010
+bool TESObjectWEAP::GetHasScope()
+{
+    return (data.cFlags & 4) != 0;
+}
+
+// @fnv 0x00525a90
+BGSProjectile* TESObjectWEAP::GetProjectileData(Actor* holder)
+{
+    auto* ammo = GetCurrentAmmo(holder);
+    if (ammo && ammo->NVdata.m_pProjectile)
+        return ammo->NVdata.m_pProjectile;
+    return data.pProjectile;
+}
+
+''')
+        text = edit(text, 'reinterpret_cast<ProjectilePreloadView*>(GetProjectileData(0))',
+                    'static_cast<BGSPreloadable*>(GetProjectileData(0))')
+        return edit(text, 'reinterpret_cast<ImpactDataSetPreloadView*>(pImpactDataSet)',
+                    'static_cast<BGSPreloadable*>(pImpactDataSet)')
+    if path == 'src/staging/blk_00520000_od.cpp':
+        return block(text, 'struct Obj\n{\n    int FUN_008d80e0();', 'struct _ref_006815c0\n', '')
     if path == LOADER:
         text = block(text, 'struct QEntry444;', 'namespace fnv_00444350 {', '')
         text = block(text, '    void QueueKFPathDirect(', '\n', '')
         return edit(text, 'QueueKFPathDirect(name, priority, queued, 0, 1, 0, 0);',
                     'QueueModel(name, priority, static_cast<QueuedFile*>(queued), 0, true, false, false);')
     if path == 'src/fallout_shared/tes.cpp':
+        text = edit(text, '    return iResult;\n}\n\nstruct SkyModeAccess', '''    return iResult;
+}
+
+// 45C6B0 is the same form-type switch in weapon, stage and bound-object queues.
+int TES::GetModelResourceType(TESObject* object)
+{
+    return TES_GetLODMult(object);
+}
+
+struct SkyModeAccess''')
+        text = block(text, 'namespace fnv_0045a1e0 {', 'struct ModelSetting\n', '''
+#include "BGSBodyPartData.h"
+#include "TESObjectWEAP.h"
+extern TESObjectWEAP* DAT_011ca278; // TESDataHandler's default Fists (form 1F4)
+static_assert(offsetof(TES, spPreloadedForms) == 0xac);
+static_assert(offsetof(TESDataHandler, listPartData) == 0x180);
+static_assert(offsetof(BGSBodyPartData, pPartArray) == 0x34);
+static_assert(sizeof(BGSPreloadable) == 4);
+
+// @fnv 0x0045a1e0
+void TES::PreloadForms()
+{
+    if (spPreloadedForms)
+        return;
+    AutoMemContext context(7, true, DAT_01017874, 0x1bd0);
+    AssignPreloadQueue(spPreloadedForms, new QueuedFile(5));
+    auto* node = g_dataHandler->GetBGSBodyPartDataList();
+    while (node && (node->m_pkNext || node->m_item)) {
+        auto* body = node->m_item;
+        node = node->m_pkNext;
+        if (body)
+            static_cast<BGSPreloadable*>(body)->QueueResourceLoad(
+                IO_TASK_PRIORITY_IO_TASK_PRIORITY_VERY_LOW, spPreloadedForms);
+    }
+    if (DAT_011ca278)
+        DAT_011ca278->QueueResourceLoad(5, spPreloadedForms, false);
+}
+
+// @fnv 0x0045a350
+void TES::UnPreloadForms()
+{
+    AssignPreloadQueue(spPreloadedForms, nullptr);
+}
+
+''')
         text = block(text, 'namespace fnv_0045a520 {', 'struct AnimIdle;\nstruct AttachDistant3DTask;', '')
         return block(text, 'namespace fnv_0045a370 {', '#include "fnv_win32_exterior_water.inl"',
                      '#include "fnv_win32_default_models.inl"\n\n')
     if path == 'src/staging/blk_00440000_od.cpp':
+        text = block(text, 'namespace fnv_0045a350 {', '}  // namespace fnv_0045a350', '')
+        text = edit(text, '}  // namespace fnv_0045a350\n', '')
+        text = edit(text, '    void ClearIdlePointer();\n', '')
+        text = edit(text, '    ClearIdlePointer();', '    reinterpret_cast<::TES*>(this)->UnPreloadForms();')
         text = edit(text, '    void LoadStartMenuModels();\n', '')
         return edit(text, '    LoadStartMenuModels();', '    reinterpret_cast<::TES*>(this)->UnloadDefaultModels();')
     if path == 'src/fallout_shared/tesnpc.cpp':

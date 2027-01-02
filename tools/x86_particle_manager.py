@@ -16,7 +16,7 @@ static_assert(offsetof(AddonData, m_usAddonNodeIndex) == 0);
 static_assert(offsetof(AddonData, m_ucEntryType) == 2);
 
 // 6F74F0: a task reference (+8), not NiRefObject (+4).
-static void AssignAddonQueue(QueuedFile*& slot, QueuedFile* next)
+static void AssignPreloadQueue(QueuedFile*& slot, QueuedFile* next)
 {
     if (slot == next)
         return;
@@ -30,7 +30,7 @@ static void AssignAddonQueue(QueuedFile*& slot, QueuedFile* next)
 // @fnv 0x0045a1c0
 void TES::UnloadAddonNodes()
 {
-    AssignAddonQueue(spPreloadedAddonNodes, nullptr);
+    AssignPreloadQueue(spPreloadedAddonNodes, nullptr);
 }
 
 '''
@@ -72,7 +72,7 @@ BSParticleSystemManager* __cdecl Main_GetMasterParticleSystemManager()
         text = edit(text, 'void AddonOwner::TES_PreloadAddonNodes()', 'void TES::PreloadAddonNodes()')
         text = edit(text, 'queuedFile.Modelloader_GetReferencedThis()', 'spPreloadedAddonNodes', 2)
         text = edit(text, 'queuedFile.AssignTaskReference(new QueuedFile(5));',
-                    'AssignAddonQueue(spPreloadedAddonNodes, new QueuedFile(5));')
+                    'AssignPreloadQueue(spPreloadedAddonNodes, new QueuedFile(5));')
         text = edit(text, 'addon->FUN_00448bf0()', 'addon->IsMasterParticleSystem()')
         return block(text, '                    AddonParticleNode* particle = ',
                      '                }\n                g_modelLoader->ReleaseModel', '''                    BSParticleSystemManager::ConfigureMaster(model, addon->iIndex,

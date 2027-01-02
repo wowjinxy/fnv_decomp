@@ -40,7 +40,9 @@ def run():
         'void stop() {', clear, '}',
         next(l for l in main.splitlines() if 'constexpr char str_01082c28' in l),
         'void start(NiNode* p) {', create, '}', ADDON_FIXTURE,
-        method(tes, 'static void AssignAddonQueue('),
+        method(tes, 'static void AssignPreloadQueue('),
+        method(tes, 'void TES::PreloadForms()'),
+        method(tes, 'void TES::UnPreloadForms()'),
         method(tes, 'void TES::UnloadAddonNodes()'),
         method(tes, 'void TES::PreloadAddonNodes()'), TEST,
     ]), headers=['include/' + name + '.h' for name in (
@@ -114,6 +116,9 @@ struct QueuedFile {
 };
 struct TES {
     QueuedFile* spPreloadedAddonNodes = nullptr;
+    QueuedFile* spPreloadedForms = nullptr;
+    void PreloadForms();
+    void UnPreloadForms();
     void PreloadAddonNodes();
     void UnloadAddonNodes();
 };
@@ -125,8 +130,33 @@ struct BGSAddonNode : TESModel {
     bool IsMasterParticleSystem() { return path != nullptr; }
     const char* GetModelFilePath() { return path; }
 };
+#include "IO_TASK_PRIORITY.h"
+static int visits;
+static QueuedFile* formTask;
+struct BGSPreloadable {
+    virtual void QueueResourceLoad(IO_TASK_PRIORITY, QueuedFile*) = 0;
+};
+struct Part : BGSPreloadable {
+    int order;
+    explicit Part(int n) : order(n) {}
+    void QueueResourceLoad(IO_TASK_PRIORITY priority, QueuedFile* task) override {
+        assert(priority==5 && FnvMemory::Context()==7 && task && task->refs==1);
+        if (!visits) formTask=task;
+        assert(formTask==task && ++visits==order);
+    }
+};
+struct Parts { Part* m_item; Parts* m_pkNext; };
+struct Weapon {
+    void QueueResourceLoad(int p, QueuedFile* q, bool scope) {
+        assert(p==5 && !scope && visits==2 && q==formTask);
+        ++visits;
+    }
+};
+static Weapon* DAT_011ca278;
 struct Handler {
     BGSAddonNode* slots[4];
+    Parts* parts = nullptr;
+    Parts* GetBGSBodyPartDataList() { return parts; }
     unsigned GetAddonNodeCount() { return 4; }
     BGSAddonNode* GetAddonNodeByIndex(unsigned i) { assert(i<4); return slots[i]; }
 };
@@ -201,11 +231,29 @@ int main() {
         assert(first->id==1 && first->index==82 && first->addonIndex==0xf123 && first->unknownBE[0]==77);
         assert(FnvMemory::Context()==context && queues==1 && loader.loads==2 && loader.releases==2);
         assert(world.spPreloadedAddonNodes==loader.borrowed && loader.borrowed->refs==1);
-        AssignAddonQueue(world.spPreloadedAddonNodes,loader.borrowed);
+        AssignPreloadQueue(world.spPreloadedAddonNodes,loader.borrowed);
         assert(!closed && loader.borrowed->refs==1);
+        Part partOne(1), partTwo(2);
+        Parts end{nullptr,nullptr}, tail{&partTwo,&end}, gap{nullptr,&tail}, head{&partOne,&gap};
+        data.parts=&head;
+        Weapon fists;
+        DAT_011ca278=&fists;
+        world.PreloadForms();
+        world.PreloadForms();
+        assert(visits==3 && queues==2 && world.spPreloadedForms==formTask);
+        assert(formTask!=loader.borrowed && formTask->refs==1 && FnvMemory::Context()==context);
+        world.UnPreloadForms();
+        world.UnPreloadForms();
+        assert(!world.spPreloadedForms && closed==1 && loader.borrowed->refs==1);
+        data.parts=nullptr;
+        DAT_011ca278=nullptr;
+        world.PreloadForms();
+        assert(queues==3 && visits==3 && world.spPreloadedForms->refs==1);
         world.UnloadAddonNodes();
         world.UnloadAddonNodes();
-        assert(!world.spPreloadedAddonNodes && closed==1);
+        assert(!world.spPreloadedAddonNodes && closed==2 && world.spPreloadedForms->refs==1);
+        world.UnPreloadForms();
+        assert(!world.spPreloadedForms && closed==3);
         mgr->AddMasterParticleSystem(other);
         assert(first->GetRefCount()==2 && other->GetRefCount()==1);
         mgr->AddMasterParticleSystem(second);
