@@ -43,7 +43,12 @@ def port_loading(source, path):
             '    struct Children*', '    struct Children;\n    struct Parents;\n    Children*').replace(
             '    struct Parents*', '    Parents*')
     if path == 'include/QueuedFileEntry.h':
-        return source.replace('\n};', '\n    BSFileEntry* ownedEntry;\n    unsigned char archiveIndex;\n};')
+        return source.replace('\n};', '''
+#if !defined(_M_IX86)
+    BSFileEntry* ownedEntry;
+    unsigned char archiveIndex;
+#endif
+};''')
     if path == 'include/QueuedKF.h':
         return source.replace('    void QueuedKF_Run();', '''    unsigned char GetFileIndex() override;
     KFModel* model;

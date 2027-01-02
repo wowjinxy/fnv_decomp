@@ -19698,3 +19698,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   sections). Still LNK1120. Next: 443D30 model queue wrapper and
   43C6E0/43C830 lifetime before connecting 43CCF0/43D180.
   Link log SHA256: e54b7825d9787d0d1fc613246bc020580c585febaf9aa0e85f1de1af60becd10.
+
+### 2027-01-02: Win32 queued file entry ownership (vap406)
+
+- Restore QueuedFileEntry size 0x30 (C3CE60), filename +28, file
+  entry +2C. +30/+34 belong to derived tasks. Keep an owned archive
+  snapshot and its index in the owned path allocation; do not free a
+  borrowed BSFileEntry. The x64 field layout is unchanged.
+- 19 affected units and four native support objects compiled; 20 fresh
+  generator inputs matched. Win32 world loading passed self-name,
+  borrowed/owned entries, reset and derived-field sentinel checks,
+  loose-file and real BSA loading (360 first-person animations), shared
+  child, cancellation, priority and parallel queue tests.
+- Rebuilt BSMain and BSAudio. All 255 combinations duplicate-free,
+  affected unresolved sets unchanged. Gamebryo 16 0/0; eight and 8+16
+  4,963/4,822. CRT 10,926/6,925/4,001 and 215 descriptors passed.
+  Strict Win32 link unchanged: 105,482 unresolved, 131,508 mentions,
+  zero duplicates; 244 startup blockers (5,373 sections). Still LNK1120.
+  Next: QueuedModel +30 model, +34 source and 443D30 request lifetime.
+  Link log SHA256: e54b7825d9787d0d1fc613246bc020580c585febaf9aa0e85f1de1af60becd10.

@@ -92,7 +92,11 @@ void QueuedKF::QueuedKF_Finish()
     }
     OnChildCompletion();
 }
-unsigned char QueuedKF::GetFileIndex() { return archiveIndex ? archiveIndex : 1; }
+unsigned char QueuedKF::GetFileIndex()
+{
+    const auto index = QueuedFileEntry::GetFileIndex();
+    return index ? index : 1;
+}
 bool QueuedKF::GetDescription(char* out, unsigned capacity)
 {
     char label[] = "KF";

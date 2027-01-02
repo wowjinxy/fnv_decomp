@@ -17,6 +17,7 @@
 #include <atomic>
 #include <algorithm>
 #include <memory>
+#include <new>
 #include <cstdio>
 #include <cstring>
 #include <stdexcept>
@@ -244,11 +245,61 @@ void IOTask::QueuedFile_AddAdditionalParent(RefObj* owner)
     static_cast<QueuedFile*>(this)->AddAdditionalParent(reinterpret_cast<QueuedFile*>(owner));
 }
 
+#if defined(_M_IX86)
+// C3CE60: the next two words (+30/+34) belong to derived tasks.
+// An archive snapshot only exists for an owned filename. Keep them
+// together; a borrowed BSFileEntry need not have any filename at all.
+static_assert(sizeof(QueuedFileEntry) == 0x30);
+static_assert(offsetof(QueuedFileEntry, pFileName) == 0x28);
+static_assert(offsetof(QueuedFileEntry, pFileEntry) == 0x2c);
+namespace {
+struct QueuedPath {
+    BSFileEntry snapshot;
+    unsigned char index;
+};
+QueuedPath& PathInfo(char* path)
+{
+    return *reinterpret_cast<QueuedPath*>(path - sizeof(QueuedPath));
+}
+void ReleasePath(char* path)
+{
+    if (!path)
+        return;
+    PathInfo(path).~QueuedPath();
+    delete[] (path - sizeof(QueuedPath));
+}
+}
+QueuedFileEntry::QueuedFileEntry(int priority) : QueuedFile(priority),
+    pFileName(nullptr), pFileEntry(nullptr) {}
+QueuedFileEntry::~QueuedFileEntry() { ReleasePath(pFileName); }
+void QueuedFileEntry::SetFileEntry(BSFileEntry* entry)
+{
+    if (pFileEntry == entry)
+        return;
+    if (pFileName)
+        PathInfo(pFileName).index = 0;
+    pFileEntry = entry;
+}
+void QueuedFileEntry::SetFileName(const char* name)
+{
+    char* copy = nullptr;
+    if (name) {
+        const size_t length = std::strlen(name) + 1;
+        if (length > SIZE_MAX - sizeof(QueuedPath))
+            throw std::bad_alloc();
+        auto* storage = new char[sizeof(QueuedPath) + length];
+        ::new (storage) QueuedPath{};
+        copy = storage + sizeof(QueuedPath);
+        std::memcpy(copy, name, length);
+    }
+    ReleasePath(pFileName);
+    pFileName = copy;
+    pFileEntry = nullptr;
+}
+#else
 QueuedFileEntry::QueuedFileEntry(int priority) : QueuedFile(priority),
     pFileName(nullptr), pFileEntry(nullptr), ownedEntry(nullptr), archiveIndex(0) {}
 QueuedFileEntry::~QueuedFileEntry() { delete[] pFileName; delete ownedEntry; }
-char* QueuedFileEntry::GetFileName() { return pFileName; }
-BSFileEntry* QueuedFileEntry::GetFileEntry() { return pFileEntry; }
 void QueuedFileEntry::SetFileEntry(BSFileEntry* entry)
 {
     if (pFileEntry == entry)
@@ -268,6 +319,9 @@ void QueuedFileEntry::SetFileName(const char* name)
     pFileName = copy;
     SetFileEntry(nullptr);
 }
+#endif
+char* QueuedFileEntry::GetFileName() { return pFileName; }
+BSFileEntry* QueuedFileEntry::GetFileEntry() { return pFileEntry; }
 void QueuedFileEntry::SetFileName(char* name) { SetFileName(static_cast<const char*>(name)); }
 void QueuedFileEntry::SetFileName_00c3cee0(const char* name) { SetFileName(name); }
 
@@ -294,12 +348,30 @@ void QueuedFileEntry::LookupFileEntry(int type)
         return;
     char name[260];
     GetLookupFileName(type, name);
+#if defined(_M_IX86)
+    if (*name) {
+        auto& info = PathInfo(pFileName);
+        unsigned char index = 0;
+        if (FnvStartup::CopyArchiveEntry(name, 1u << type, info.snapshot, index)) {
+            pFileEntry = &info.snapshot;
+            info.index = index;
+        }
+    }
+#else
     BSFileEntry entry{};
     if (*name && FnvStartup::CopyArchiveEntry(name, 1u << type, entry, archiveIndex))
         pFileEntry = ownedEntry = new BSFileEntry(entry);
+#endif
 }
 void QueuedFileEntry::LookupFileEntryByArchive(int type) { LookupFileEntry(type); }
-unsigned char QueuedFileEntry::GetFileIndex() { return archiveIndex; }
+unsigned char QueuedFileEntry::GetFileIndex()
+{
+#if defined(_M_IX86)
+    return pFileName ? PathInfo(pFileName).index : 0;
+#else
+    return archiveIndex;
+#endif
+}
 void QueuedFileEntry::GenerateKey()
 {
     if (pFileEntry)
@@ -313,7 +385,11 @@ BSFile* QueuedFileEntry::GetFile(int type, int flags)
 {
     // An owned entry describes the archive at queue time. Resolve named
     // requests again so a remount cannot return another file at that offset.
+#if defined(_M_IX86)
+    if (pFileEntry && (!pFileName || pFileEntry != &PathInfo(pFileName).snapshot))
+#else
     if (pFileEntry && !ownedEntry)
+#endif
         if (auto* file = FnvStartup::OpenQueuedArchiveFile(type, pFileEntry, 0xffffffffu))
             return file;
     char name[260];

@@ -81,6 +81,32 @@ struct Scope {
 bool RunJobs(IOManager& io, const char* archivePath)
 {
     CHECK(!io.Outstanding());
+    {
+        BSFileEntry borrowed{};
+        Job task(2, 0x12345678);
+        task.SetFileEntry(&borrowed);
+        CHECK(task.GetFileEntry() == &borrowed && !task.GetFileIndex());
+        const char* path = archivePath ? archivePath : "absent.kf";
+        task.SetFileName(path);
+        CHECK(!task.GetFileEntry() && !task.GetFileIndex());
+        task.SetFileName(task.GetFileName());
+        CHECK(!std::strcmp(task.GetFileName(), path));
+        task.LookupFileEntry(0);
+        if (archivePath) {
+            auto* owned = task.GetFileEntry();
+            CHECK(owned && owned != &borrowed && task.GetFileIndex() >= 4);
+            task.SetFileEntry(owned);
+            CHECK(task.GetFileEntry() == owned && task.GetFileIndex() >= 4);
+            task.SetFileEntry(&borrowed);
+            CHECK(!task.GetFileIndex() && task.GetFileEntry() == &borrowed);
+            task.LookupFileEntry(0);
+            CHECK(task.GetFileEntry() && task.GetFileIndex() >= 4);
+        }
+        task.SetFileName(static_cast<const char*>(nullptr));
+        CHECK(!task.GetFileName() && !task.GetFileIndex() && !task.GetFileEntry());
+        CHECK(task.id == 0x12345678);
+        task.SetFileEntry(&borrowed);
+    }
     NiPointer<Job> parent(new Job(2)), child(new Job(7));
     parent->eState = BS_TASK_STATE_COMPLETED;
     CHECK(!SubmitNewFile(io, child.m_pObject, parent.m_pObject));
