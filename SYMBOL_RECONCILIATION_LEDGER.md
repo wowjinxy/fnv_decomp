@@ -20055,3 +20055,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   (5,416 sections), removing the private C29D00 constructor and table.
   Still LNK1120. Next: C28B20 and the position modifier loaders.
   Link log SHA256: e588f5dd1c4c6ce2f5f1f4dac7f369eb297ec1efc76ba24a5243b10a15c1af05.
+
+### 2027-01-02: Win32 position modifier (vap421)
+
+- Replaced the C28B20 loader's 010BEA54 table dependency with a native
+  18h modifier and a typed 012026B8 descriptor derived from 012027D0.
+  Kept the unrelated provisional position-shaped bases separate.
+  C28C60 uses the parent CopyMembers; C31780 now retains/releases the
+  fixed string through the native string table, not an EmptyFS global.
+- Verified the 41-slot table, inherited stream/comparison slots 19-23
+  and Update at slot 35. Like C28BC0, the rebuilt code dispatches +AC
+  before reading the info array (+70h), active count (+50h) and vertex
+  base (+20h). The fixture covers pending additions, empty data,
+  negative/repeated time deltas, inactive records and clone ownership
+  with instrumented allocation, data and object boundaries.
+- Six Win32 units compiled. Twelve retired externals, no stranded
+  references. /Od and /O2 particle modifier, field factory and binding
+  tests passed. Verified 10,926 CRT owners, 6,925 relocations, 4,001
+  pre-main initializers and 225 descriptors. Gamebryo/eight/combined
+  probes: 0/0, 4,951/0 and 4,810/0. No modular members changed.
+- Strict Win32 105,195 -> 105,184 (-11); 131,160 -> 131,144 mentions.
+  No additions, increases or duplicates. Six-step startup 226 -> 225
+  (5,417 sections), removing _DAT_010bea54. Still LNK1120. Next:
+  verify the separate C2D690 bound-update factory and its owned state.
+  Link log SHA256: 0c9be0de8e364763e153c4f481f0ac544dd594519ac1d1ae908365a5b9ce5bba.

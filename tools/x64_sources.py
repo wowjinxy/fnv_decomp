@@ -154,6 +154,7 @@ from x86_pass_dispatch import pass_dispatch
 from x86_particle_loaders import particle_loaders
 from x86_particle_float import particle_float
 from x86_particle_bool import particle_bool
+from x86_particle_position import particle_position
 from x86_time_slots import time_slots
 from x86_startup_loaders import startup_loaders
 from x86_persistent_textures import persistent_textures
@@ -2288,6 +2289,7 @@ def port_source(source, relative, arch='x64'):
         result = uv_data(result, relative)
         result = particle_float(result, relative)
         result = particle_bool(result, relative)
+        result = particle_position(result, relative)
         result = time_slots(result, relative)
         if relative == 'src/gamebryo2.2/corelibs/nimain/nimainsdm.cpp':
             from x86_doors import edit as edit_pixel_loader

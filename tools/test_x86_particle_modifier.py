@@ -1,7 +1,80 @@
-"""Isolate the real modifier, fixed-string copy, scale and strip methods."""
+"""Isolate the real modifier, fixed-string copy, position, scale and strip methods."""
+from pathlib import Path
+
 from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_particle_loaders import PARTICLE
+
+POSITION_DATA = r'''
+struct Point3ParameterData {
+    TrailVector m_kValue;
+    float age,life,m_fZValue;
+    unsigned marker;
+};
+class NiPSysData {
+public:
+    virtual void vf43() {++calls;}
+    unsigned calls=0;
+    TrailVector* m_pkVertex=nullptr;
+    Point3ParameterData* m_pkParticleInfo=nullptr;
+    unsigned short m_usActive=0;
+};
+class Pending : public NiPSysData {
+public:
+    TrailVector xyz[3]{{1,2,3},{4,5,6},{7,8,9}};
+    Point3ParameterData info[3]{
+        {{2,3,-4},23,42,1,0x12345678},
+        {{4,-8,0},10,77,4,0xcafef00d},
+        {{1,1,1},11,88,0,0xfeedbeef}
+    };
+    void vf43() override {
+        ++calls; m_usActive=2; m_pkVertex=xyz; m_pkParticleInfo=info;
+    }
+};
+'''
+
+POSITION_TEST = r'''
+void positions() {
+    using namespace fnv_00c28b20;
+    NiMemObject::fail=true;
+    assert(!NiPSysPositionModifier_CreateObject());
+    NiMemObject::fail=false;
+    auto* p=static_cast<NiPSysModifier*>(NiPSysPositionModifier_CreateObject());
+    assert(p->GetRTTI()==&NiPSysPositionModifier::ms_RTTI);
+    assert(p->GetRTTI()->m_pkBaseRTTI==&NiPSysModifier::ms_RTTI);
+    NiPSysData empty;
+    p->Update(99,&empty);
+    assert(empty.calls==1);
+    Pending data;
+    auto expected=data;
+    expected.info[0].m_fZValue=expected.info[1].m_fZValue=3;
+    p->Update(3,&data);
+    assert(data.calls==1 && !memcmp(data.info,expected.info,sizeof data.info));
+    assert(data.xyz[0].x==5 && data.xyz[0].y==8 && data.xyz[0].z==-5);
+    assert(data.xyz[1].x==0 && data.xyz[1].y==13 && data.xyz[1].z==6);
+    assert(!memcmp(&data.xyz[2],&expected.xyz[2],sizeof data.xyz[2]));
+    auto repeated=data;
+    p->Update(3,&data);
+    assert(data.calls==2 && !memcmp(repeated.xyz,data.xyz,sizeof data.xyz));
+
+    struct {long refs; int metadata; char name[4];} shared{1,0,"fx"};
+    p->m_kName.m_kHandle=shared.name;
+    p->m_uiUpdateOrder=44;
+    p->SetTargetSystem(reinterpret_cast<NiParticleSystem*>(&data));
+    CloningProcess process;
+    auto* clone=static_cast<NiPSysModifier*>(p->MakeClone(process));
+    assert(process.copies==1 && shared.refs==2 && clone!=p && p->IsEqual(clone));
+    assert(!clone->m_pkTarget && clone->m_kName.m_kHandle==shared.name);
+    p->CopyMembers(clone,process);
+    assert(process.copies==2 && shared.refs==2);
+    NiViewerStringsArray viewer;
+    count=0;
+    clone->GetViewerStrings(&viewer);
+    assert(count==5 && !strcmp(lines[4],"NiPSysPositionModifier"));
+    delete clone; delete p;
+    assert(shared.refs==0 && !live);
+}
+'''
 
 
 def run():
@@ -11,6 +84,8 @@ def run():
     trail = source('src/staging/blk_00c20000_o2.cpp')
     records = source(PARTICLE + 'bsstrippsysdata.cpp')
     swap = source('src/fallout_shared/tesmodeltextureswap.cpp')
+    position = (Path(__file__).parent / 'x64/fnv_win32_particle_position.inl').read_text()
+    assert 'fnv_00c28b20::NiPSysPositionModifier_CreateObject);' in source(PARTICLE + 'niparticlesdm.cpp')
     # Only the unrelated object and stream services are fixtures. Keep
     # the class declarations and the actual ownership/dispatch code.
     shell = source('include/NiPSysModifier.h')
@@ -28,7 +103,11 @@ def run():
 #define FNV_X86_EXTERNAL_FIXED_COPY
 #include "NiFixedString.h"
 char* NiGlobalStringTable::ms_pcEmptyString = nullptr;
-class CloningProcess;
+class CloningProcess {public: unsigned copies=0;};
+struct NiMemObject {
+    static inline bool fail;
+    static void* operator new(size_t n) {return fail ? nullptr : ::operator new(n);}
+};
 struct NiStream;
 static int live;
 struct NiObject {
@@ -37,6 +116,8 @@ struct NiObject {
     NiObject() { ++live; }
     virtual ~NiObject() { --live; }
     virtual const NiRTTI* GetRTTI() const { return &ms_RTTI; }
+    virtual NiObject* MakeClone(CloningProcess&) { assert(false); return nullptr; }
+    void CopyMemberData(NiObject*,CloningProcess& p) {++p.copies;}
     virtual void GetViewerStrings(NiViewerStringsArray*) {}
     virtual bool IsEqual(NiObject* rhs) const { return rhs && rhs->GetRTTI() == GetRTTI(); }
 };
@@ -46,7 +127,7 @@ const NiRTTI NiObject::ms_RTTI("NiObject",nullptr);
         method(swap, 'NiFixedString::NiFixedString(const NiFixedString&'),
         shell[shell.index('class NiPSysData;'):],
         r'''
-static const char* lines[4];
+static const char* lines[5];
 static int count;
 void AppendViewerString(NiViewerStringsArray&,const char* text) { lines[count++]=text; }
 char* NiViewerStrings_NiGetViewerString_Title(const char* s) { return const_cast<char*>(s); }
@@ -75,6 +156,10 @@ struct Probe : NiPSysModifier {
 ''',
         method(base, 'void NiPSysModifier::SetTargetSystem('),
         method(base, 'bool NiPSysModifier::IsEqual('),
+        method(base, 'void NiPSysModifier::CopyMembers('),
+        POSITION_DATA,
+        position[position.index('namespace fnv_00c28b20'):],
+        POSITION_TEST,
         method(color, 'class NiPSysGrowFadeModifier :') + ';',
         'void NiPSysGrowFadeModifier::LoadBinary(NiStream&) { assert(false); }',
         glow[glow.index('static constexpr float DAT_010c09c0'):glow.index('template <class T> inline void NiBinaryStreamSave')],
@@ -161,7 +246,7 @@ void strips() {
     assert(frames==1 && buffers[1].count==1);
 }
 int main() {
-    lifetime(); scales(); strips();
+    lifetime(); positions(); scales(); strips();
     assert(live==0);
 }
 ''']
