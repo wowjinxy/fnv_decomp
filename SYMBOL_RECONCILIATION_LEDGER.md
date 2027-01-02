@@ -19658,3 +19658,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   independent Gamebryo 16 still 0/0; eight and 8+16 still 4,963/4,822.
   Still LNK1120. Next: 86FD4A/5C -> C50610 and 5780E0 -> C505C0.
   Link log SHA256: d16c0462bd09be149a5745d18479e716458ace901a551e69ba9a8b18cac715d8.
+
+### 2027-01-02: Win32 TES addon startup queue (vap404)
+
+- 459F10 and 45A1C0 share TES+0xA4. Assign via the QueuedFile
+  task retain/release, borrow during 443D30, leave +AC separate.
+  45A120 -> 658930 reads the logical array end, including null slots.
+  448BF0 tests +5A bit 0; 4F8F94..A5 assigns the next ID from
+  011C8054. Register +50/+5C/+58 at +C8/+C4/+BC before attachment.
+- 10 units rebuilt, 12 freshly generated inputs matched. No stranded
+  consumers. CRT 10,926/6,925/4,001; 215 descriptors. Particle
+  /Od and /O2 fixtures with the native allocator/context and synthetic
+  queue, data handler and loader passed priority, repeated preload,
+  null model/release, successful registration and repeated shutdown.
+- Strict Win32 105,504 -> 105,488 (-16), 131,531 -> 131,514 mentions,
+  no additions, increases or duplicates. Six-step startup 240 -> 246
+  (5,355 -> 5,373 sections): removed PreloadAddonNodes but exposed
+  ProcessModelRequest and six existing synchronous QueuedModel gaps
+  (construction, two flags, Run, Finish, destruction). Still LNK1120.
+  Modules unchanged: Gamebryo 16 0/0, eight and 8+16 4,963/4,822.
+  Next: verify 443FF0/447190 flag writes in 447080 and 443D30.
+  Link log SHA256: 35b404185d314f56922466e64137658769e1d96b1f05a656445a99d53d7a5d37.

@@ -11,6 +11,11 @@ def run():
     body = (ROOT / 'tools/x64/fnv_win32_particle_manager.inl').read_text()
     header = (ROOT / 'tools/x64/fnv_win32_particle_manager.h').read_text()
     main = source(MAIN)
+    tes = source('src/fallout_shared/tes.cpp')
+    assert '::g_TES->PreloadAddonNodes();' in main
+    assert '::g_TES->UnloadAddonNodes();' in source('src/fallout_shared/bgssceneinfo.cpp')
+    assert 'reinterpret_cast<::TES*>(this)->UnloadAddonNodes();' in source('src/staging/blk_00440000_od.cpp')
+    assert 'if (IsMasterParticleSystem())' in source('src/fallout_shared/bgsaddonnode.cpp')
     lock = source('tools/x64/fnv_native_actor_messages.inl')
     slot = 'NiPointer<NiNode> g_011ded58(0);'
     assert source(GLOBALS).count(slot) == 1
@@ -34,9 +39,12 @@ def run():
         body[body.index('#include "fnv_native_tasklets.h"'):], slot, getter,
         'void stop() {', clear, '}',
         next(l for l in main.splitlines() if 'constexpr char str_01082c28' in l),
-        'void start(NiNode* p) {', create, '}', TEST,
+        'void start(NiNode* p) {', create, '}', ADDON_FIXTURE,
+        method(tes, 'static void AssignAddonQueue('),
+        method(tes, 'void TES::UnloadAddonNodes()'),
+        method(tes, 'void TES::PreloadAddonNodes()'), TEST,
     ]), headers=['include/' + name + '.h' for name in (
-        'NiPointer', 'MemoryManager', 'BSWin32TaskletData', 'LockPrimitive')],
+        'NiPointer', 'MemoryManager', 'BSWin32TaskletData', 'LockPrimitive', 'AutoMemContext')],
         companions=[source('src/bssystem/console/bsconsoletaskletmanager.cpp') + '\n' +
                     '\n'.join(line for line in lock.splitlines() if line.startswith('LockPrimitive::'))],
         native_allocator=True)
@@ -94,6 +102,55 @@ public:
 const NiRTTI NiNode::ms_kRTTI("NiNode", nullptr);
 '''
 
+ADDON_FIXTURE = r'''
+#include "AutoMemContext.h"
+static int queues, closed;
+static const char DAT_01017874[] = "TES.cpp";
+struct QueuedFile {
+    int refs = 0;
+    explicit QueuedFile(int priority) { assert(priority==5 && FnvMemory::Context()==7); ++queues; }
+    void IncRefCount() { ++refs; }
+    void DecRefCount() { assert(refs>0); if (!--refs) { ++closed; delete this; } }
+};
+struct TES {
+    QueuedFile* spPreloadedAddonNodes = nullptr;
+    void PreloadAddonNodes();
+    void UnloadAddonNodes();
+};
+struct TESModel {};
+struct BGSAddonNode : TESModel {
+    unsigned iIndex, iMasterParticleSystemIndex;
+    struct { unsigned short m_usAddonNodeIndex; } Data;
+    const char* path;
+    bool IsMasterParticleSystem() { return path != nullptr; }
+    const char* GetModelFilePath() { return path; }
+};
+struct Handler {
+    BGSAddonNode* slots[4];
+    unsigned GetAddonNodeCount() { return 4; }
+    BGSAddonNode* GetAddonNodeByIndex(unsigned i) { assert(i<4); return slots[i]; }
+};
+static Handler* g_dataHandler;
+struct Loader {
+    NiNode* model;
+    QueuedFile* borrowed = nullptr;
+    int loads = 0, releases = 0;
+    NiNode* LoadFile(const char* s, int lod, bool a, bool b, bool c, bool d) {
+        assert(s==g_dataHandler->slots[loads+2]->path && !lod && a && !b && !c && !d);
+        return ++loads==1 ? nullptr : model;
+    }
+    void ReleaseModel(const char* s, bool a, unsigned b) {
+        assert(s==g_dataHandler->slots[releases+2]->path && a && b==1);
+        if (++releases==2) assert(model->m_pkParent==Main_GetMasterParticleSystemManager());
+    }
+    void ProcessModelRequest(TESModel* m, int p, QueuedFile* q, int lod, bool a, bool b, bool c) {
+        assert(!borrowed && m==g_dataHandler->slots[1] && p==5 && !lod && a && !b && !c);
+        assert(q && q->refs==1); borrowed=q;
+    }
+};
+static Loader* g_modelLoader;
+'''
+
 TEST = r'''
 struct Master : MasterParticleFields {
     const NiRTTI* type = &masterParticleSystemType;
@@ -130,7 +187,25 @@ int main() {
         mgr->AddMasterParticleSystem(other);
         assert(!mgr->m_kChildren.m_usSize);
         other->id = 1;
-        mgr->AddMasterParticleSystem(first);
+        BGSAddonNode normal{{},42,54,{71},nullptr}, missing{{},4,7,{9},"missing"}, ok{{},82,1,{0xf123},"master"};
+        Handler data{{nullptr,&normal,&missing,&ok}};
+        Loader loader{first};
+        g_dataHandler=&data;
+        g_modelLoader=&loader;
+        first->id=~0u;
+        first->unknownBE[0]=77;
+        TES world;
+        const int context = FnvMemory::Context();
+        world.PreloadAddonNodes();
+        world.PreloadAddonNodes();
+        assert(first->id==1 && first->index==82 && first->addonIndex==0xf123 && first->unknownBE[0]==77);
+        assert(FnvMemory::Context()==context && queues==1 && loader.loads==2 && loader.releases==2);
+        assert(world.spPreloadedAddonNodes==loader.borrowed && loader.borrowed->refs==1);
+        AssignAddonQueue(world.spPreloadedAddonNodes,loader.borrowed);
+        assert(!closed && loader.borrowed->refs==1);
+        world.UnloadAddonNodes();
+        world.UnloadAddonNodes();
+        assert(!world.spPreloadedAddonNodes && closed==1);
         mgr->AddMasterParticleSystem(other);
         assert(first->GetRefCount()==2 && other->GetRefCount()==1);
         mgr->AddMasterParticleSystem(second);

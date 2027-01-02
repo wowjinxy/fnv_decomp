@@ -6,6 +6,35 @@ from x86_sky_roots import MAIN
 HEADER = '#include "fnv_win32_particle_manager.h"\n'
 STAGE = 'src/staging/blk_00c40000_od'
 
+ADDON_QUEUE = '''
+static_assert(sizeof(QueuedFile) == 0x28);
+static_assert(offsetof(TES, spPreloadedAddonNodes) == 0xa4);
+static_assert(offsetof(BGSAddonNode, iIndex) == 0x50);
+static_assert(offsetof(BGSAddonNode, Data) == 0x58);
+static_assert(offsetof(BGSAddonNode, iMasterParticleSystemIndex) == 0x5c);
+static_assert(offsetof(AddonData, m_usAddonNodeIndex) == 0);
+static_assert(offsetof(AddonData, m_ucEntryType) == 2);
+
+// 6F74F0: a task reference (+8), not NiRefObject (+4).
+static void AssignAddonQueue(QueuedFile*& slot, QueuedFile* next)
+{
+    if (slot == next)
+        return;
+    if (slot)
+        slot->DecRefCount();
+    slot = next;
+    if (next)
+        next->IncRefCount();
+}
+
+// @fnv 0x0045a1c0
+void TES::UnloadAddonNodes()
+{
+    AssignAddonQueue(spPreloadedAddonNodes, nullptr);
+}
+
+'''
+
 
 def particle_manager(text, path):
     if path == GLOBAL_HEADER:
@@ -24,6 +53,9 @@ def particle_manager(text, path):
 ''')
         return edit(text, '#include "fnv_win32_sky_roots.h"\n', HEADER + '#include "fnv_win32_sky_roots.h"\n')
     if path == 'src/staging/blk_00440000_od.cpp':
+        text = block(text, 'struct FUN_0045a140_Class\n', 'namespace fnv_0045a350 {', '')
+        text = edit(text, '    void TES_UnloadAddonNodes();\n', '')
+        text = edit(text, '    TES_UnloadAddonNodes();', '    reinterpret_cast<::TES*>(this)->UnloadAddonNodes();')
         return block(text, 'struct FUN_0045a160_Cls\n', 'struct FUN_0045baf0_This\n', HEADER + '''
 // 45A190 -> 559450: borrow, no extra retain.
 BSParticleSystemManager* __cdecl Main_GetMasterParticleSystemManager()
@@ -32,12 +64,36 @@ BSParticleSystemManager* __cdecl Main_GetMasterParticleSystemManager()
 }
 
 ''')
-    if path in ('src/fallout_shared/tes.cpp', 'src/fallout_shared/tes_ob1_variant.cpp'):
-        text = block(text, 'struct AddonParticleManager\n', 'extern ModelLoader* g_modelLoader;', HEADER)
-        if path.endswith('/tes.cpp'):
-            text = edit(text, '->BSParticleSystemManager_AddMasterParticleSystem(particle);',
-                        '->AddMasterParticleSystem(particle);')
-        return text
+    if path == 'src/fallout_shared/tes_ob1_variant.cpp':
+        return block(text, 'struct AddonQueuePointer\n', 'struct ModelSetting\n', HEADER)
+    if path == 'src/fallout_shared/tes.cpp':
+        text = block(text, 'struct AddonQueuePointer\n', 'extern ModelLoader* g_modelLoader;', HEADER)
+        text = block(text, 'struct AddonOwner\n', '// @fnv 0x00459f10', ADDON_QUEUE)
+        text = edit(text, 'void AddonOwner::TES_PreloadAddonNodes()', 'void TES::PreloadAddonNodes()')
+        text = edit(text, 'queuedFile.Modelloader_GetReferencedThis()', 'spPreloadedAddonNodes', 2)
+        text = edit(text, 'queuedFile.AssignTaskReference(new QueuedFile(5));',
+                    'AssignAddonQueue(spPreloadedAddonNodes, new QueuedFile(5));')
+        text = edit(text, 'addon->FUN_00448bf0()', 'addon->IsMasterParticleSystem()')
+        return block(text, '                    AddonParticleNode* particle = ',
+                     '                }\n                g_modelLoader->ReleaseModel', '''                    BSParticleSystemManager::ConfigureMaster(model, addon->iIndex,
+                        addon->iMasterParticleSystemIndex, addon->Data.m_usAddonNodeIndex);
+                    Main_GetMasterParticleSystemManager()->AddMasterParticleSystem(model);
+''')
+    if path == 'src/fallout_shared/tesdatahandler.cpp':
+        return edit(text, '// @fnv 0x004617e0', '''// 45A120 -> 658930: logical end including null slots.
+static_assert(offsetof(TESDataHandler, arrayAddonNodes) == 0x1ec);
+unsigned int TESDataHandler::GetAddonNodeCount()
+{
+    return arrayAddonNodes->GetSize();
+}
+
+// @fnv 0x004617e0''')
+    if path == 'src/fallout_shared/bgssceneinfo.cpp':
+        text = block(text, 'struct StatDetector\n', 'extern StatUnique DAT_011c5b30;', '')
+        return edit(text, 'DAT_011dea10->TES_UnloadAddonNodes();', '::g_TES->UnloadAddonNodes();')
+    if path == 'src/fallout_shared/bgsaddonnode.cpp':
+        text = edit(text, 'extern unsigned int DAT_011c8054;', 'static unsigned int DAT_011c8054;')
+        return edit(text, 'if (FUN_00448bf0())', 'if (IsMasterParticleSystem())')
     if path == 'src/fallout/misc/saveload/bgssaveloadglobaldata.cpp':
         text = edit(text, 'BSPortal* Main_GetMasterParticleSystemManager();\n', HEADER)
         return edit(text, 'Main_GetMasterParticleSystemManager()->BSPortal::~BSPortal();',

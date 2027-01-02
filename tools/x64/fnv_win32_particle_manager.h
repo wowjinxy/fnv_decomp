@@ -18,6 +18,7 @@ public:
     void ReplaceNthObject2(unsigned, NiAVObject*, NiAVObject**) override;
 
     void AddMasterParticleSystem(NiAVObject*);
+    static void ConfigureMaster(NiNode*, unsigned index, unsigned id, unsigned short addon);
     void ClearAllParticles();
     unsigned FindChildIndex(NiAVObject*) const;
 
