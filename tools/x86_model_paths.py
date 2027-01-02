@@ -1,10 +1,13 @@
 """Win32 444040: filename queue, distinct from 443D30 (TESModel*) and 4442C0 (texture list)."""
 
 from x86_doors import block, edit
+from x86_media_access import GLOBALS, GLOBAL_HEADER
+from x86_sky_roots import MAIN
 from x86_terminal_geometry import LOADER
 
 
 API = '#include "fnv_model_loader.h"\n'
+DECAL = '#include "BSTempEffectSimpleDecal.h"\n'
 
 
 def bound_items(text):
@@ -57,6 +60,16 @@ static_assert(offsetof(ScriptOwner, model) == 0x18);
 
 
 def model_paths(text, path):
+    # F864B0/FD7750 are the initializer/exit thunk of the existing
+    # NiPointer<QueuedFile> in BSTempEffectSimpleDecal, not another slot.
+    if path == GLOBALS:
+        return block(text, '// @fnv 0x00f864b0', '// @fnv 0x00f864d0',
+                     '// 011D6C40: owned by BSTempEffectSimpleDecal::ms_pPreloadDecalDataFile.\n')
+    if path == GLOBAL_HEADER:
+        return edit(text, 'extern GlobalObject_00528cb0 g_011d6c40;\n', '')
+    if path == MAIN:
+        text = edit(text, 'void PreloadDecalData();\n', '')
+        return DECAL + edit(text, '    PreloadDecalData();', '    ::BSTempEffectSimpleDecal::PreloadDecalData();')
     if path == 'src/fallout_shared/tesobjectweap_decls.h':
         return block(text, '// pdb: class ModelLoader, size 0x30', '#include "../../include/TES.h"', API)
     if path == 'src/fallout_shared/tesobjectweap.cpp':
@@ -145,6 +158,8 @@ void TES::UnPreloadForms()
         return block(text, 'namespace fnv_0045a370 {', '#include "fnv_win32_exterior_water.inl"',
                      '#include "fnv_win32_default_models.inl"\n\n')
     if path == 'src/staging/blk_00440000_od.cpp':
+        text = edit(text, 'void __cdecl UnloadDecalData();\n', '')
+        text = DECAL + edit(text, '    UnloadDecalData();', '    ::BSTempEffectSimpleDecal::UnloadDecalData();')
         text = block(text, 'namespace fnv_0045a350 {', '}  // namespace fnv_0045a350', '')
         text = edit(text, '}  // namespace fnv_0045a350\n', '')
         text = edit(text, '    void ClearIdlePointer();\n', '')

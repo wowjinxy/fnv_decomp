@@ -19799,3 +19799,23 @@ the topic-info, topic and quest field reads on DialogueItem.
   three intermediate stops cleared. Still LNK1120, not a launch test.
   Next: main's PreloadDecalData vs BSTempEffectSimpleDecal at 68B3E0.
   Link log SHA256: 5f60ffb10393fe5f5d5245a860e1814683ade1988d7eefbb9b04a907bf6b383f.
+
+### 2027-01-02: Win32 shared decal preload task (vap411)
+
+- 86D2EB and 450868 follow the form preload/unload calls and target
+  BSTempEffectSimpleDecal at 68B3E0/68B4A0. Both use 011D6C40. Keep the
+  class-owned NiPointer in unit 949; remove the second, private global
+  from 1679. F864B0/FD7750 use 528CB0/44CBF0. No other reads found.
+  On a cold preload the PC enters context 7 (01069EA0, line 11F),
+  allocates a 28h QueuedFile with priority 5 and retains it at +8.
+- Four units compiled, eight fresh inputs matched. Only the unused
+  private storage went away. test_x86_decal_preload passed /Od and /O2:
+  real task pending, no children, context restored to 11, same pointer
+  and count on repeat, external hold survives double unload, two cycles.
+  CRT 10,926/6,925/4,001 and 215 descriptors passed. No archive member
+  changes. Gamebryo 16 0/0; eight and 8+16 4,963/4,822, no duplicates.
+- Strict Win32 vs vap410: 105,366 -> 105,364 (-2), mentions 131,375 ->
+  131,371, startup 237 -> 236 (5,396 sections). No additions or
+  duplicates. Still LNK1120; not a launch test. Next: scene property
+  removal for the navigation renderer and shaders.
+  Link log SHA256: a91fbffd413e2b5a7ae44827fcce8f103fb4847a4f62533f79bd365c58d6b984.
