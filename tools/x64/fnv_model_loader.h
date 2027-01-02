@@ -59,6 +59,7 @@ public:
     void QueueEGMFile(TESModel*, int, QueuedFile*, unsigned);
     void QueueTRIFile(TESModel*, int, QueuedFile*, unsigned);
     void ProcessModelRequest(TESModel*, int, QueuedFile*, int, bool, bool, bool);
+    void QueueTextureFile(BSFileEntry*, int, QueuedFile*);
     void CallContainedObject();
     void ModelLoader_UnlockModelMap();
 #endif

@@ -8,7 +8,8 @@ from x86_terminal_geometry import LOADER, MENU, RELEASE, TERMINAL
 def run():
     native = source('tools/x64/fnv_native_model_loader.cpp')
     model = source(LOADER)
-    assert model.count('fnv_00447080::SetFaceGenModel(') == 3
+    assert model.count('fnv_00447080::SetFaceGenModel(') == 2
+    assert source('tools/x64/fnv_win32_model_request.inl').count('fnv_00447080::SetFaceGenModel(') == 1
     assert 'QueuedModel_SetFaceGenModel(' not in model and 'QueuedModel_SetForceLoad(' not in model
     terminal = source(TERMINAL)
     menu = source(MENU)
@@ -85,6 +86,19 @@ static Tile* activeTile;
 static void* LoveTesterMenu_GetClassStatic() { return nullptr; }
 static Tile* Tile_GetMenuByClass(void*) { return activeTile; }
 class BSFadeNode : public NiNode { public: float fLastFade; };
+class Model;
+class QueuedModel {
+public:
+    unsigned char unused[0x30];
+    struct { Model* m_pObject; } model;
+    unsigned pad[2];
+    unsigned char flags;
+    float distance;
+    QueuedModel(const char*, int, int, bool, bool);
+    ~QueuedModel();
+    void Run();
+    void Finish();
+};
 class FORenderedMenu;
 struct Resource;
 static void MarkLoaded(Resource* node) {
@@ -105,21 +119,19 @@ void Model::LoadModelFromStream(const char*, BSStream*, bool, bool) {
 
 TEST = r'''
 // File IO and queue workers are boundaries, not simulated success.
-namespace fnv_00447080 {
 static int step;
-using Pending = FUN_0043c6e0::FUN_0043c830;
-FUN_0043c6e0::FUN_0043c830::FUN_0043c830(char* path, int priority, int lod, bool prepare, int increment)
-    : model(nullptr), flags(0x85), distance(17.5f) {
+QueuedModel::QueuedModel(const char* path, int priority, int lod, bool prepare, bool increment)
+    : model{nullptr}, flags(0x85), distance(17.5f) {
     assert(!strcmp(path, "missing") && priority == 0 && lod == 4 && prepare && !increment);
     assert(step++ == 0);
 }
-void FUN_0043ccf0_s::QueuedModel_Run() {
-    auto* task = reinterpret_cast<Pending*>(this);
-    assert(step++ == 1 && task->flags == 0xb5 && task->distance == 17.5f);
+void QueuedModel::Run() {
+    assert(step++ == 1 && flags == 0xb5 && distance == 17.5f);
 }
-void FUN_0043d180_s::QueuedModel_Finish() { assert(step++ == 2); }
-FUN_0043c6e0::FUN_0043c830::~FUN_0043c830() { assert(step++ == 3); }
+void QueuedModel::Finish() { assert(step++ == 2); }
+QueuedModel::~QueuedModel() { assert(step++ == 3); }
 
+namespace fnv_00447080 {
 void check_flags() {
     for (unsigned initial=0; initial<256; ++initial) {
         for (unsigned value : {0u, 1u, 2u, 255u}) {
@@ -171,7 +183,7 @@ int main()
     Model* x = Make(first), *y = Make(second);
     assert(loader.AddModel(a, x) && loader.AddModel(b, y) && !loader.AddModel(a, y));
     fnv_00447080::check_flags();
-    assert(!loader.LoadFile("missing", 4, true, false, true, false) && fnv_00447080::step == 4);
+    assert(!loader.LoadFile("missing", 4, true, false, true, false) && step == 4);
     NiPointer<Model> ref(nullptr);
     assert(loader.FindModel(a, ref) && ref.m_pObject == x && x->objectRefs == 1);
     assert(!loader.FindModel("Terminals/Test5.NIF", ref) && !ref.m_pObject && !x->objectRefs);

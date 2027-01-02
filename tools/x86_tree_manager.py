@@ -53,8 +53,7 @@ void __cdecl ClearGlobalObjects()
         return '#include <stddef.h>\n' + text + '\nextern BSTreeManager* DAT_011d5c48;\n'
     if path == 'include/QueuedTreeModel.h':
         text = edit(text, '    void Run_0043da00();\n', '')
-        return edit(text, '    TESObjectREFR* pRef;', '''    unsigned char padding[0x48 - sizeof(QueuedModel)];
-    TESObjectREFR* pRef;''')
+        return edit(text, '    virtual void vf12() override;\n', '')
     if path == LOADER:
         return loader(text)
     if path == 'src/fallout_shared/tes.cpp':

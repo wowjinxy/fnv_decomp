@@ -19717,3 +19717,33 @@ the topic-info, topic and quest field reads on DialogueItem.
   zero duplicates; 244 startup blockers (5,373 sections). Still LNK1120.
   Next: QueuedModel +30 model, +34 source and 443D30 request lifetime.
   Link log SHA256: e54b7825d9787d0d1fc613246bc020580c585febaf9aa0e85f1de1af60becd10.
+
+### 2027-01-02: Win32 model request, dispatch and publication (vap407)
+
+- 443D30 -> 443DC0: distinguish the no-parent cache hit (optional
+  manual hold, no task) from completed cached tasks and new work.
+  Release the map lock before notifying or dispatching. Replace the
+  private queue views in 447080, 444DC0 and 43F120. Use 43C6E0/43C890/
+  43C960 with model +30, borrowed TESModel +34, LOD +38, flags +3C,
+  distance +40, size 48 hex. QueuedTreeModel pRef/pTree remain +48/+4C.
+- COFF: 13 slots in PC 01016890 order, no stranded consumers among
+  3,020 inputs. 43CB10/43CB50 submit texture entries and swaps before
+  queueing the model. The old Loader_S call at 443AF0 now uses the
+  existing ModelLoader::QueueTextureFile dependency (one -> two
+  mentions, still unresolved). 43CCF0/43D180 preserve force/face flags,
+  fallback bound and publication order. 011C3BE4 and 011C3BB8 use
+  separate LOD settings; no duplicate placeholder initializers.
+- Four units compiled; ten fresh generated inputs matched. Both
+  test_x86_terminal_geometry and test_x86_queued_model passed /Od and
+  /O2. Real task and model caches tested with controlled stream, IO,
+  scene and texture boundaries: file errors, force, cached and pending
+  tasks, child ordering, manual/object holds, parent callback reentry,
+  distance override, fallback and competing cache publication. Not a
+  game startup or model rendering test.
+- CRT 10,926/6,925/4,001 and 215 RTTIs passed. BSMain rebuilt; all 255
+  combinations duplicate-free, affected unresolved sets unchanged.
+  Gamebryo 16 0/0, eight and 8+16 4,963/4,822. Strict Win32 105,482 ->
+  105,418 (-64), mentions 131,508 -> 131,438, no new unresolved names
+  or duplicates. Startup 244 -> 239 (-5; 5,377 sections). Still LNK1120.
+  Next: 56FC30 bound fallback, 443AF0 texture work and Model::LoadModelFromStream.
+  Link log SHA256: bf0f5e68543e7ae9052c9bde00ffd019e4ddad8e0b3c4753513ae2aca5c2b883.

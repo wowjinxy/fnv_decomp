@@ -32,12 +32,12 @@ NiNode* ModelLoader::LoadFile(const char* path, int lod, bool prepare, bool supp
     // publishes back into this table). Keep the original queue call ABI.
     Model* model;
     {
-        FUN_0043c6e0::FUN_0043c830 queued(const_cast<char*>(path), 0, lod, prepare, 0);
+        QueuedModel queued(path, 0, lod, prepare, false);
         SetFaceGenModel(&queued, faceGen);
         SetForceLoad(&queued, true);
-        reinterpret_cast<FUN_0043ccf0_s*>(&queued)->QueuedModel_Run();
-        reinterpret_cast<FUN_0043d180_s*>(&queued)->QueuedModel_Finish();
-        model = queued.model;
+        queued.QueuedModel::Run();
+        queued.QueuedModel::Finish();
+        model = queued.model.m_pObject;
     }
     if (!model) return nullptr;
     if (!dontIncrement) model->IncManualRefCount();
@@ -62,14 +62,8 @@ def loader(text):
     text = block(text, 'struct FUN_004472a0_shell : public ModelLoader', 'struct BGSAcousticSpace;', '')
     text = block(text, 'namespace fnv_00448920 {', 'struct FUN_00448a60_struct', '')
     text = block(text, 'struct FUN_0043b410_class\n', '// @fnv 0x0043c3b0', '')
-    text = block(text, 'struct FUN_00447080_shell : public ModelLoader', 'namespace FUN_0043c6e0 {', '')
-    text = edit(text, '    Flt model;\n    unsigned int pad2[5];',
-                '    Model* model;\n    unsigned pad34[2];\n    unsigned char flags;\n    float distance;')
-    text = block(text, 'struct FUN_00443ff0Class\n', 'struct FUN_0043ccf0_s\n', '''using PendingModel = FUN_0043c6e0::FUN_0043c830;
-static_assert(sizeof(PendingModel) == 0x44);
-static_assert(offsetof(PendingModel, model) == 0x30);
-static_assert(offsetof(PendingModel, flags) == 0x3c);
-static_assert(offsetof(PendingModel, distance) == 0x40);
+    text = block(text, 'struct FUN_00447080_shell : public ModelLoader', 'struct FUN_00443190_s\n',
+                 '''using PendingModel = QueuedModel;
 
 // The four callers hold different partial views. Read/write just the
 // byte at +3C; do not treat their vtables or ownership as interchangeable.
@@ -88,33 +82,11 @@ static void SetForceLoad(void* task, bool enabled)
 ''')
     text = block(text, 'struct FUN_00443190_s\n', 'namespace fnv_00447a40 {', LOAD)
     text = edit(text, '    void QueuedModel_SetFaceGenModel(bool abValue);\n', '')
-    text = edit(text, '    void QueuedModel_SetFaceGenModel(unsigned char abValue);\n', '')
     text = edit(text, '    void SetFlag(bool);\n', '')
     text = edit(text, '((QPtr444*)&kNewTask)->Modelloader_GetReferencedThis()->QueuedModel_SetFaceGenModel(bFlagC);',
                 'fnv_00447080::SetFaceGenModel(((QPtr444*)&kNewTask)->Modelloader_GetReferencedThis(), bFlagC);')
     text = edit(text, 'spNew->SetFlag(abFlag);', 'fnv_00447080::SetFaceGenModel(spNew.operator->(), abFlag);')
-    text = edit(text, '((QNewFile*)sp)->QueuedModel_SetFaceGenModel(abFaceGenModel);',
-                'fnv_00447080::SetFaceGenModel((QNewFile*)sp, abFaceGenModel);')
 
-    # 0043D180 Finish: publish after fade setup. A lost insertion
-    # replaces the queued reference with the already published model.
-    text = block(text, 'struct Model43\n', '// Returns a NiPoint3 by value', '')
-    text = block(text, 'struct Loader43\n', 'struct C43\n', '')
-    text = edit(text, '    Ptr43 ptr;', '    NiPointer<Model> ptr;')
-    text = edit(text, '    char pad1[20];\n    NiPointer<Model> ptr;',
-                '    char pad1[12];\n    const char* path;\n    unsigned pad2;\n    NiPointer<Model> ptr;')
-    text = edit(text, '    int FUN_0045cd60();', '')
-    text = edit(text, '// Updates the fade node of the model',
-                'static_assert(offsetof(C43, path) == 0x28 && offsetof(C43, ptr) == 0x30);\n'
-                '// Updates the fade node of the model')
-    text = block(text, '            if (!(*(Loader43**)&DAT_011c3b3c)->CallFoo(', '\n        }',
-                 '''            if (!g_modelLoader->AddModel(path, ptr.m_pObject))
-                g_modelLoader->FindModel(path, ptr);''')
-    text = edit(text, 'ptr.Modelloader_GetReferencedThis()->NiObjectNET_GetControllers()',
-                'reinterpret_cast<Obj43*>(ptr.m_pObject->GetObject3D())', 3)
-    text = edit(text, 'ptr.Modelloader_GetReferencedThis()->Model_IncManualRefCount();',
-                'ptr.m_pObject->IncManualRefCount();')
-    text = edit(text, 'if (ptr.Modelloader_GetReferencedThis())', 'if (ptr.m_pObject)')
     text = edit(text, '    g_modelLoader->GetModel(acPath, spLoaded);',
                 '    g_modelLoader->FindModel(acPath, spLoaded);')
     text = edit(text, 'g_pModelLoader->LoadModel(', 'g_modelLoader->FindModel(')
