@@ -82,13 +82,18 @@ struct NiPSysModifierCtlr : NiSingleInterpController {
     virtual void vf59();
 };
 static int NiStricmp(const char* x,const char* y) { return _stricmp(x,y); }
-static const char *DAT_011ae754="First", *DAT_011ae758="Second";
+struct NiPSysEmitterCtlr : NiPSysModifierCtlr {
+    using NiSingleInterpController::GetTargetIndex;
+    unsigned short GetTargetIndex(const char*) const override;
+    unsigned short GetTargetCount() const;
+    const char* GetTargetName(unsigned short) const;
+};
 ''',
         base[base.index('const unsigned short NiInterpController::INVALID_INDEX'):base.index('// The shared controller headers do not declare')],
         single[single.index('// 01096BD4: slots 45..48.'):],
         method(single, 'unsigned short NiSingleInterpController::GetTargetIndex(const NiFixedString&'),
         modifier[modifier.index('// 010C08AC slots 52 and 59:'):],
-        method(emitter, 'unsigned short __stdcall GetInterpControllerIndex('),
+        emitter[emitter.index('static const char* const kEmitterTargets'):emitter.index('// @fnv 0x00c1bc90')],
         r'''
 int main() {
     NiPSysModifierCtlr m{};
@@ -104,8 +109,17 @@ int main() {
     assert(!base.GetTargetIndex(NiFixedString{name}));
     assert(m.GetTargetIndex(NiFixedString{other})==0xffff);
     assert(m.GetTargetIndex(NiFixedString{nullptr})==0xffff);
-    assert(GetInterpControllerIndex("FIRST")==0 && GetInterpControllerIndex("Second")==1);
-    assert(GetInterpControllerIndex("unknown")==0xffff);
+    NiPSysEmitterCtlr emitter;
+    NiInterpController& channels=emitter;
+    emitter.m_pkTarget=&owner;
+    assert(emitter.GetTargetCount()==2);
+    assert(!strcmp(emitter.GetTargetName(0),"BirthRate"));
+    assert(!strcmp(emitter.GetTargetName(1),"EmitterActive"));
+    assert(!emitter.GetTargetName(2) && !emitter.GetTargetName(0xffff));
+    assert(channels.GetTargetIndex("BIRTHRATE")==0 && channels.GetTargetIndex("EmitterActive")==1);
+    assert(channels.GetTargetIndex("unknown")==0xffff);
+    assert(emitter.GetTargetIndex(NiFixedString{name})==0);
+    assert(emitter.GetTargetIndex(NiFixedString{other})==0xffff);
     NiStream stream;
     base.LinkObject(stream);
     assert(forwarded==&stream);

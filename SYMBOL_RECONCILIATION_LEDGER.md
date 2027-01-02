@@ -19925,3 +19925,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   names or duplicates. Still LNK1120. Next: C5CBB0 multi-target emitter;
   verify its 64h layout and parent slots before replacing the local class.
   Link log SHA256: 2e4675ee7b7f3592f2234baca5c55f114038886d6d6d4024cd65d9218b5bc48a.
+
+### 2027-01-02: Win32 emitter channels, limits and streaming (vap416)
+
+- Completed all 255 physical subset links for vap415 without duplicates.
+  Only the 128 shader-containing combinations replace the one expected
+  undefined factory spelling. No vap416 object overlaps an archive.
+  Rechecked Gamebryo 16 at 0/0, Bethesda 8 at 4,957/0 and both at 4,816/0.
+- PC 010BD594: own the 012024E8 descriptor and emitter methods for slots
+  2, 21-24, 36, 45-47, 49-51, 53-57, 60. Keep slot 48 inherited; compare
+  the other active interpolator against ours. C1BD30 and C1C0E0 call
+  ECADB8 (CRT rand) and use double 32767 and 100 before narrowing.
+  5DE1D0 and 5DE250 call 5ACCB0 then separate ushort setters: 011AE75C
+  defaults to 15, 011AFA9C to 100. No change to x64 or matching sources.
+- All nine units compiled, 11 fresh inputs matched. No stranded callers
+  across 3,020 objects. CRT 10,926/6,925/4,001; 221 native descriptors.
+  Win32 /Od and /O2 controller targets, time slots and emitter probes
+  passed, including both complete ushort ranges, rejected arguments,
+  references, stream order, equality direction, key times and RTTI tests.
+  These isolated checks do not exercise the full particle factory yet.
+- Strict link vs vap415: 105,311 -> 105,297 (-14); mentions 131,297 ->
+  131,277, no increases, additions or duplicates. Six-deep startup still
+  232 (5,396 sections). Still LNK1120. Next: native parent construction
+  and C1C630 update before replacing the C5CBB0 multi-target shell.
+  Link log SHA256: f242f8185e5ece35ff79bf4d3a44576a59c21270d318590a6de7b343613cd460.
