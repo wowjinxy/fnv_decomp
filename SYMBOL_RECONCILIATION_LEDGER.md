@@ -19612,3 +19612,24 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicate-free; independent Gamebryo 16 stays 0/0. Still LNK1120.
   Next: E69960 -> E87A40 -> E94070 material cache release.
   Link log SHA256: caa35286e1f29200859a056ace6795201f6e162e935bc2cd9e6b8bacb15bcbd5.
+
+### 2027-01-02: Win32 LOD landscape startup setting (vap402)
+
+- FA2C14 uses 0044F440 for 011DEDC8, fLODLandDropAmount:LOD = 230.f
+  (01083538/01083550). BSMain registers it once. 86DC80 copies the
+  main INI value to writable 011AD808 (initially 128.f); B7921F uses
+  that snapshot, not a constant or a live INI read, in pass 254.
+- Rebuilt units 75, 191, 577, 1679. Checked both unique definitions,
+  initial float bits, startup references and removal of old initializer.
+  Win32 settings /Od and /O2: pass 254 outputs verified before and after
+  startup, including 172.25 main override vs 999 in preferences. All
+  other settings tests passed. CRT 10,926/6,925/4,001; 213 descriptors.
+- Strict Win32 105,549 -> 105,544 unresolved (-5), 131,577 -> 131,572
+  mentions, no increases/additions or duplicates. Six-step startup
+  248 -> 246, both 5,349 sections. BSMain (104) and BSShader (3,234)
+  rebuilt. Eight and 8+16 drop one to 4,963/4,822; 255 duplicate-free
+  subsets, independent Gamebryo 16 at 0/0. Still LNK1120.
+  Next startup target: 86E004 constructs BSParticleSystemManager
+  (C503D0, 010C23FC). B00A00 takes no parameters; B00A80 consumes
+  the task-group output slot. Check C504E0 teardown and B00C20 together.
+  Link log SHA256: 848f0486b5dd2ec66701645800ebb2f9ddd2adbcc49cd0c18ff3b89e009a327e.

@@ -16,6 +16,13 @@ from x86_render_targets import STORAGE
 
 def display_fixture(main):
     """Exercise the startup expressions against the real Win32 catalog."""
+    land = ported('src/bsshader/shadowlightshader.cpp')
+    drop = next(line for line in main.splitlines() if '::lodLandDropAmount =' in line)
+    initial = next(line for line in land.splitlines() if line.startswith('float FnvStartup::lodLandDropAmount ='))
+    types = land[land.index('struct ShadowlightshaderVector4fView'):land.index('extern float DAT_011f940c, DAT_011f94ac;')]
+    shader = method(land, 'void __stdcall ShadowLightShader_SetupGeometryConstants_LODLandParams(')
+    # Only the complete pass-254 path; later passes have other inputs.
+    branch = shader[shader.index('    if (epass == 254)'):shader.index('    if (epass == 97)')]
     getters = [
         method(main, 'unsigned char ' + name + '()') for _, _, name in GETTERS
     ]
@@ -55,6 +62,20 @@ def display_fixture(main):
     sliders = [method(menu, 'void __cdecl SettingsMenu_' + name + 'Fade(StartMenu::UserOption* apOption)')
                for name in ('Light', 'Shadow', 'Specularity')]
     return '\n'.join([
+        '#include "fnv_win32_lod_land.h"', initial,
+        'namespace LandTest {', types,
+        'static_assert(offsetof(Params,value80)==0x80);',
+        'void load() {', drop, '}',
+        'ShadowlightshaderVector4fView output(0,0,0,0);',
+        'const float* DAT_011fa0b0 = &output.x;',
+        'void write(unsigned epass, Params* pprop) {', branch, '}',
+        '''bool check(float expected) {
+            Params input{};
+            input.value80 = 42.5f;
+            write(254, &input);
+            return output.x==42.5f && output.y==expected && output.z==0 && output.w==0;
+        }
+        }''',
         *getters, method(grid, 'unsigned char TESRenderer_GetDoCanopyShadowPass()'),
         method(scripts, 'void Renderer_SetDoCanopyShadowPass(bool abVal)'),
         'static unsigned lights() {', lights, 'return f; }',

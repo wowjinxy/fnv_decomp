@@ -635,6 +635,17 @@ int wmain(int argc, wchar_t** argv)
     if (*g_011c5724.Float() != 1.f || *g_011c56fc.Float() != .2f ||
         *g_011c5740.Float() != 0.f || *g_011e0474.Float() != 3.f)
         return 33;
+    constexpr auto dropKey = "fLODLandDropAmount:LOD";
+    if (main.GetPtr(dropKey) != &g_011dedc8 || pref.GetPtr(dropKey) ||
+        render.GetPtr(dropKey) || *g_011dedc8.Float() != 230.f)
+        return 96;
+#ifdef FNV_TEST_START_CELL
+    if (!LandTest::check(128.f))
+        return 97;
+    LandTest::load();
+    if (!LandTest::check(230.f))
+        return 98;
+#endif
     constexpr auto unloadKey = "bPreemptivelyUnloadCells:General";
     if (main.GetPtr("bUseHardDriveCache:General") != &g_011ded68 ||
         main.GetPtr("bChangeTimeMultSlowly:General") != &g_011dedbc || !*g_011dedbc.Bool() ||
@@ -763,6 +774,8 @@ int wmain(int argc, wchar_t** argv)
         !::WritePrivateProfileStringA("Display", "bDoStaticAndArchShadows", "1", ini) ||
         !::WritePrivateProfileStringA("Display", "bDoAmbientPass", "0", prefs) ||
         !::WritePrivateProfileStringA("LOD", "bDisplayLODLand", "0", ini) ||
+        !::WritePrivateProfileStringA("LOD", "fLODLandDropAmount", "172.25", ini) ||
+        !::WritePrivateProfileStringA("LOD", "fLODLandDropAmount", "999", prefs) ||
         !::WritePrivateProfileStringA("SpeedTree", "fLocalTreeMipMapLODBias", "0.5", ini) ||
         !::WritePrivateProfileStringA("SpeedTree", "fLODTreeMipMapLODBias", "-1.5", prefs) ||
         !::WritePrivateProfileStringA("General", "fAnimationMult", "2.5", ini) ||
@@ -837,6 +850,17 @@ int wmain(int argc, wchar_t** argv)
         *g_011c5740.Float() != .625f || *g_011e0474.Float() != 1.25f)
         return 34;
     std::puts("Main: independent timer, blend, menu and aim settings passed.");
+    if (*g_011dedc8.Float() != 172.25f)
+        return 99;
+#ifdef FNV_TEST_START_CELL
+    // Reading the INI alone must not update the shader's snapshot.
+    if (!LandTest::check(230.f))
+        return 100;
+    LandTest::load();
+    if (!LandTest::check(172.25f))
+        return 101;
+    std::puts("Main: LOD land drop registration, startup snapshot and shader pass 254 passed.");
+#endif
     if (!*g_011ded68.Bool() || *g_011deea8.Bool() ||
         *g_011dec18.Float() != .5f || *g_011deb70.Float() != -.75f)
         return 72;

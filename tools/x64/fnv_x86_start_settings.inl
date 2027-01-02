@@ -34,6 +34,8 @@ FNV_SETTING(011dedbc, Main, "bChangeTimeMultSlowly:General", 1)
 // ShaderInit (0086BF70), in PC registration order FA2AF0..FA2BE0.
 FNV_SETTING(011ded68, Main, "bUseHardDriveCache:General", 0)
 FNV_SETTING(011deea8, Main, "bDisplayLODLand:LOD", 1)
+// FA2C14: 01083538/01083550, registered by 0044F440.
+FNV_SETTING(011dedc8, Main, "fLODLandDropAmount:LOD", 230.0f)
 FNV_SETTING(011dec18, Main, "fLocalTreeMipMapLODBias:SpeedTree", -0.25f)
 FNV_SETTING(011deb70, Main, "fLODTreeMipMapLODBias:SpeedTree", -0.75f)
 // Renderer, 00F3FEE0..00F40000 and 00F40570, all Main (0045CF30).

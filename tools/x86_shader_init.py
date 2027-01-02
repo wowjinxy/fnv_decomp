@@ -110,9 +110,16 @@ def shader_init(text, path):
     if path == 'src/generated/global_object_initializers.cpp':
         # The native catalog now constructs each Setting once in BSMain.
         for key, arg in (('011ded68', '0'), ('011deea8', '1'),
+                         ('011dedc8', 'g_011dedc8_arg1'),
                          ('011dec18', 'g_011dec18_arg1'), ('011deb70', 'g_011deb70_arg1')):
             ctor = '0045cf30' if arg in ('0', '1') else '0044f440'
             text = edit(text, f'GlobalObject_{ctor} g_{key}(g_{key}_arg0, {arg});\n', '')
+    elif path == 'src/bsshader/shadowlightshader.cpp':
+        # B7921F reads the value written at 86DC80. The image's initial
+        # 128.0 is not the setting's registration default of 230.0.
+        text = edit(text, 'extern const float DAT_011ad808;', '')
+        text = edit(text, 'pprop->value80, DAT_011ad808,', 'pprop->value80, ::FnvStartup::lodLandDropAmount,')
+        return '#include "fnv_win32_lod_land.h"\nfloat FnvStartup::lodLandDropAmount = 128.0f;\n' + text
     elif path == 'src/fallout_shared/tesscriptfunctions.cpp':
         # 005C5A50/60 read and write the same Win32 callback slot.
         text = edit(text, 'extern int DAT_011f91f4;\n', '', 2)
@@ -137,4 +144,9 @@ float DAT_011f9484;
                         f'::g_{key}.Bool()')
         for key in ('011dec18', '011deb70'):
             text = edit(text, f'g_{key}.FUN_00450410()', f'*::g_{key}.Float()')
+        text = edit(text, 'extern float DAT_011ad808;\n', '')
+        text = edit(text, 'extern Setting DAT_011dedc8;\n', '')
+        text = edit(text, 'DAT_011ad808 = *DAT_011dedc8.Setting_Float_00403e20();',
+                    '::FnvStartup::lodLandDropAmount = *::g_011dedc8.Float();')
+        return '#include "fnv_win32_lod_land.h"\n' + text
     return text
