@@ -19561,3 +19561,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   all 255 subsets duplicate-free. Gamebryo 16 independently 0/0.
   Still LNK1120. Next: 86D590 background properties, E736B0 reset maps.
   Link log SHA256: 86faeac97be576b1403c8e251d5fdacb9c74e3a606b1810fb10983eae0e513e3.
+
+### 2027-01-02: Win32 startup texture maps and transforms (vap400)
+
+- 86D590 uses the A6AA40 texturing property with 9 slots; 5B8FC0
+  creates a base map even for null, then 4DC540/66B0D0 releases the
+  old texture before publishing and retaining its replacement. Restored
+  filter and clamp calls, and kept the script apply mode distinct.
+- A6A0B0 releases sparse maps and shader maps before their backing
+  arrays. Verified property slots 2/35 and map slots 0-3. Checked link,
+  flags and optional transform bytes with four map-specific payloads.
+  A88EB0 updates immediately; controller changes dirty the A88CD0
+  matrix consumed by both shader paths. EC62C0 truncates the scaled
+  angle before masking to 9 bits. Tested all modes and negative wrap.
+- Rebuilt 135/577/900/1118/1120/1272/1352/1539/1540/1541/1542/2732/2952.
+  Fresh generation matched all 17 inputs. /Od and /O2 map ownership,
+  binary round trips, shader globals, screen root, controller targets
+  and texture loader passed. CRT 10,926/6,925/4,001; 213 descriptors.
+- Strict 3,020-object Win32 link: 105,595 -> 105,560 unresolved (-35),
+  131,637 -> 131,589 mentions, no additions or increases, zero duplicates.
+  Six-step startup 255 -> 251 (5,321 -> 5,345 sections). BSShader rebuilt;
+  3,236 alone, 4,965 for eight, 4,824 for 8+16. One UpdateMatrix spelling
+  change in probes; unit 2732 supplies it in the full link. All 255
+  subsets duplicate-free; Gamebryo 16 independent 0/0. Still LNK1120.
+  Next: 86E27B material, A75650 constructor and renderer cache lifetime.
+  Link log SHA256: 3ad38ddbe13f9ad843d32d022e22db41d111da0dfc2b21e575ac86fb7acd2516.
