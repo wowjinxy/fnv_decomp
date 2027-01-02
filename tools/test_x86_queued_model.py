@@ -275,7 +275,18 @@ int main()
         assert(hot.flags == QueuedModel::Cached && hot.model.m_pObject == saved);
         assert(reads == 1 && updates == 1);
     }
-    loader.ReleaseModel("packed", true, 2);
+    loader.QueueModel("PACKED", 5, nullptr, 3, true, true, false);
+    assert(saved->manualRefs == 3 && !saved->objectRefs && io.calls == 1);
+    parent = new Parent;
+    parent->expected = saved;
+    QueueModelRequest(loader, "packed", out.task, 5, parent.m_pObject, 7, true, false, true);
+    assert(out.task && out.task->eState == BS_TASK_STATE_COMPLETED && out.task->distance == 0);
+    assert(!out.task->flags && !out.task->source && !out.task->lod);
+    assert(parent->notifications == 1 && saved->objectRefs == 1);
+    parent = nullptr;
+    QueueModelRequest(loader, "packed", out.task, 5, nullptr, 0, false, false, true);
+    assert(!out.task && !saved->objectRefs && saved->manualRefs == 3 && io.calls == 1);
+    loader.ReleaseModel("packed", true, 3);
     assert(!first.refs);
 
     {
@@ -311,6 +322,18 @@ int main()
     delete lost; // fixture owns the unlinked contender
     loader.ReleaseModel("race", true, 0);
     assert(!first.refs && !second.refs && !io.pending.m_pObject);
+    loader.QueueModel("plain", 5, nullptr, 9, true, true, true);
+    auto* plain = static_cast<QueuedModel*>(io.pending.m_pObject);
+    assert(plain && plain->flags == 0x27 && !plain->source && !plain->GetChildCount());
+    assert(plain->lod == 9 && plain->GetPriority() == 5 && plain->distance == 0 && io.calls == 2);
+    plain->SetState(BS_TASK_STATE_RUNNING);
+    plain->Run();
+    plain->SetState(BS_TASK_STATE_FINISHED);
+    plain->Finish();
+    assert(plain->model.m_pObject && plain->model->manualRefs == 1 && prepared && faceGen);
+    io.pending = nullptr;
+    loader.ReleaseModel("plain", true, 1);
+    assert(!second.refs && enqueued == 3);
 }
 '''
 

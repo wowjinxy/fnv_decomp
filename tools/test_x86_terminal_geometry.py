@@ -8,8 +8,8 @@ from x86_terminal_geometry import LOADER, MENU, RELEASE, TERMINAL
 def run():
     native = source('tools/x64/fnv_native_model_loader.cpp')
     model = source(LOADER)
-    assert model.count('fnv_00447080::SetFaceGenModel(') == 2
-    assert source('tools/x64/fnv_win32_model_request.inl').count('fnv_00447080::SetFaceGenModel(') == 1
+    assert model.count('fnv_00447080::SetFaceGenModel(') == 1
+    assert source('tools/x64/fnv_win32_model_request.inl').count('fnv_00447080::SetFaceGenModel(') == 2
     assert 'QueuedModel_SetFaceGenModel(' not in model and 'QueuedModel_SetForceLoad(' not in model
     terminal = source(TERMINAL)
     menu = source(MENU)

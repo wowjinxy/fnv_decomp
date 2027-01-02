@@ -433,6 +433,7 @@ from x86_wind_start import wind_start
 from x86_material_start import material_start, material_lifecycle
 from x86_particle_manager import particle_manager
 from x86_queued_model import queued_model
+from x86_model_paths import model_paths
 from x86_animation_clocks import animation_clocks
 from x86_combat_gravity import combat_gravity
 from x86_process_lifetime import process_lifetime
@@ -2307,6 +2308,7 @@ def port_source(source, relative, arch='x64'):
         result = material_lifecycle(result, relative)
         result = particle_manager(result, relative)
         result = queued_model(result, relative)
+        result = model_paths(result, relative)
     return result
 
 

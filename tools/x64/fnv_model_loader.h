@@ -50,10 +50,7 @@ public:
     void ReleaseModel(const char*, bool, unsigned);
     void ReleaseFile(const char*);
 
-    // Separate outstanding queue/locking calls from the synchronous
-    // LoadFile and ReleaseFile paths. Preserve their existing ABIs.
-    void ModelLoader_QueueModel_00444040(const char*, IO_TASK_PRIORITY,
-                                        struct FUN_00441ba0_shell*, int, bool, bool, bool);
+    void QueueModel(const char*, int, QueuedFile*, int, bool, bool, bool);
     void QueueModelFilePath(const char*, int, QueuedFile*);
     void QueueModelFilePath(const char*, IO_TASK_PRIORITY, QueuedFile*);
     void QueueEGMFile(TESModel*, int, QueuedFile*, unsigned);

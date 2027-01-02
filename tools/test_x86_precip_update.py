@@ -27,7 +27,6 @@ def run():
 FIXTURE = r'''
 #include <cassert>
 #include <cstring>
-#include "fnv_win32_model_queue.h"
 struct Point { float z; };
 struct Camera {
     Point location;
@@ -65,11 +64,12 @@ struct RainResource {
 };
 int RainResource::live;
 const char* queued;
-QueueHelper queue;
-QueueHelper* g_modelLoader=&queue;
-void QueueHelper::ModelLoader_QueueModel_00444040(int path, int a, int b, int c, bool d, bool e, bool f) {
+struct Loader {
+    void QueueModel(const char*, int, void*, int, bool, bool, bool);
+} queue, *g_modelLoader=&queue;
+void Loader::QueueModel(const char* path, int a, void* b, int c, bool d, bool e, bool f) {
     assert(!a && !b && !c && !d && !e && !f);
-    queued=reinterpret_cast<const char*>(path);
+    queued=path;
 }
 int BSstricmp(const char* a, const char* b){return _stricmp(a,b);}
 bool available;

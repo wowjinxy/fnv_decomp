@@ -81,10 +81,7 @@ static void SetForceLoad(void* task, bool enabled)
 
 ''')
     text = block(text, 'struct FUN_00443190_s\n', 'namespace fnv_00447a40 {', LOAD)
-    text = edit(text, '    void QueuedModel_SetFaceGenModel(bool abValue);\n', '')
     text = edit(text, '    void SetFlag(bool);\n', '')
-    text = edit(text, '((QPtr444*)&kNewTask)->Modelloader_GetReferencedThis()->QueuedModel_SetFaceGenModel(bFlagC);',
-                'fnv_00447080::SetFaceGenModel(((QPtr444*)&kNewTask)->Modelloader_GetReferencedThis(), bFlagC);')
     text = edit(text, 'spNew->SetFlag(abFlag);', 'fnv_00447080::SetFaceGenModel(spNew.operator->(), abFlag);')
 
     text = edit(text, '    g_modelLoader->GetModel(acPath, spLoaded);',

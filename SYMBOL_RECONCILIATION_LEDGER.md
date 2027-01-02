@@ -19747,3 +19747,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   or duplicates. Startup 244 -> 239 (-5; 5,377 sections). Still LNK1120.
   Next: 56FC30 bound fallback, 443AF0 texture work and Model::LoadModelFromStream.
   Link log SHA256: bf0f5e68543e7ae9052c9bde00ffd019e4ddad8e0b3c4753513ae2aca5c2b883.
+
+### 2027-01-02: Win32 default models and filename queue (vap408)
+
+- 444040 -> 4440D0 is the filename variant, not 443D30 (TESModel).
+  Share the locked lookup and optional manual retain. On a miss set
+  the face flag before attaching the parent; no form texture children
+  or distance override. Switch the bound-item and magic release calls
+  to 445300, not model requests. 5D22D0 uses the model at +18 and a
+  scoped FindModel output, not an extra argument to the virtual getter.
+- TES 45A370/45A520: visit all four settings in order, with one hold
+  per nonempty entry. Preserve the +A8 blood decal release/replacement
+  and shutdown. All 15 PC request sites accounted for: eleven direct
+  calls and four ordered visits sharing one dispatch in TES. No callers
+  stranded by the four removed externals among 3,020 link inputs.
+- Ten compiled units, 17 fresh inputs matched. Win32 /Od and /O2
+  default_models, queued_model, precip_update, terminal_geometry and
+  texture_image passed, including duplicate paths, failed replacement,
+  script hit/miss, reentrant parent notification and manual vs object
+  holds with controlled boundaries. CRT 10,926/6,925/4,001 and 215
+  RTTIs passed. No changed archive members. Gamebryo 16 0/0, eight
+  and 8+16 unchanged at 4,963/4,822 with no duplicates.
+- Strict Win32 105,418 -> 105,382 (-36), mentions 131,438 -> 131,396,
+  zero new names or duplicates. Startup 239 -> 238 (-1; 5,385 sections).
+  Still LNK1120, not a launch test. Next: TES::PreloadForms at 45A1E0.
+  Link log SHA256: 3e936378d938d297775fb68feaf73707309c2d26b0c4d256c36d6e8e2ccbcec7.

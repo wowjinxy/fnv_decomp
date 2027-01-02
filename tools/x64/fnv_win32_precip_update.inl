@@ -1,6 +1,6 @@
 // Native Win32 00636BD0 / 00636ED0. These routines borrow the weather
 // models. Only the two scene roots and the temporary lookup own references.
-#include "fnv_win32_model_queue.h"
+#include "fnv_model_loader.h"
 #include "fnv_startup_scene.h"
 #include "fnv_win32_av_flags.h"
 #include "PlayerCharacter.h"
@@ -55,8 +55,7 @@ void Precipitation::QueuePrecipitationObject(TESModel* model)
     if (model && ModelLength(model))
     {
         const char* path = model->GetModelFilePath();
-        reinterpret_cast<QueueHelper*>(g_modelLoader)->ModelLoader_QueueModel_00444040(
-            reinterpret_cast<int>(path), 0, 0, 0, false, false, false);
+        g_modelLoader->QueueModel(path, 0, nullptr, 0, false, false, false);
         pQueuedModel = model;
     }
     else

@@ -16,26 +16,28 @@ void AssignModelRequest(QueuedModel*& dest, QueuedModel* next)
     if (dest) dest->IncRefCount();
 }
 
-// 443DC0. On a cache hit with no parent, only the optional manual
-// hold survives. Do not dispatch or call back under the cache lock.
+// 443DC0 / 4440D0. A cache hit with no parent only takes the optional
+// manual hold. Do not dispatch or call back under the cache lock.
+bool CachedModelRequest(ModelLoader& loader, const char* path, QueuedModel*& out,
+                        int priority, QueuedFile* parent, bool add)
+{
+    auto& table = ModelLoader::Loaded::Get(loader);
+    ModelLoader::Loaded::Guard guard(table);
+    auto* entry = table.Slot(path);
+    if (!entry) return false;
+    if (add)
+        entry->model->IncManualRefCount();
+    if (parent)
+        AssignModelRequest(out, new QueuedModel(entry->model, priority));
+    return true;
+}
+
 void QueueModelRequest(ModelLoader& loader, TESModel* form, QueuedModel*& out,
                        int priority, QueuedFile* parent, int lod, bool prepare,
                        bool add, bool faceGen, float distance)
 {
     ModelRequest local;
-    const char* path = form->GetModelFilePath();
-    bool cached = false;
-    {
-        auto& table = ModelLoader::Loaded::Get(loader);
-        ModelLoader::Loaded::Guard guard(table);
-        if (auto* entry = table.Slot(path)) {
-            cached = true;
-            if (add)
-                entry->model->IncManualRefCount();
-            if (parent)
-                AssignModelRequest(local.task, new QueuedModel(entry->model, priority));
-        }
-    }
+    const bool cached = CachedModelRequest(loader, form->GetModelFilePath(), local.task, priority, parent, add);
     if (cached && !parent) {
         AssignModelRequest(out, nullptr);
         return;
@@ -53,6 +55,35 @@ void QueueModelRequest(ModelLoader& loader, TESModel* form, QueuedModel*& out,
     }
     AssignModelRequest(out, task);
 }
+
+// 4440D0 takes a filename, not a TESModel. There is no distance override
+// and the face flag is set before registering a new task with its parent.
+void QueueModelRequest(ModelLoader& loader, const char* path, QueuedModel*& out,
+                       int priority, QueuedFile* parent, int lod, bool prepare,
+                       bool add, bool faceGen)
+{
+    ModelRequest local;
+    if (CachedModelRequest(loader, path, local.task, priority, parent, add)) {
+        if (parent) {
+            local.task->SetParent(parent);
+            local.task->OnChildCompletion();
+        }
+    } else {
+        AssignModelRequest(local.task, new QueuedModel(path, priority, lod, prepare, add));
+        fnv_00447080::SetFaceGenModel(local.task, faceGen);
+        local.task->SetParent(parent);
+        local.task->DispatchToManager();
+    }
+    AssignModelRequest(out, local.task);
+}
+}
+
+// 444040
+void ModelLoader::QueueModel(const char* path, int priority, QueuedFile* parent,
+                             int lod, bool prepare, bool add, bool faceGen)
+{
+    ModelRequest out;
+    QueueModelRequest(*this, path, out.task, priority, parent, lod, prepare, add, faceGen);
 }
 
 // 443D30
