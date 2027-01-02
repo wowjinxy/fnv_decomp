@@ -19,6 +19,7 @@ struct NiObject {
     virtual ~NiObject() = default;
     virtual const NiRTTI* GetRTTI() const { return nullptr; }
     virtual NiObject* MakeClone(CloningProcess&) { return nullptr; }
+    NiObject* DynamicCast(const NiRTTI* type) {return IsKindOfType(type) ? this : nullptr;}
     bool IsKindOfType(const NiRTTI* type) const {
         for(auto r=GetRTTI();r;r=r->m_pkBaseRTTI) if(r==type) return true;
         return false;
@@ -34,6 +35,9 @@ struct NiPSysModifier : NiObject {
     static const NiRTTI ms_RTTI;
     const NiRTTI* type;
     char bytes[0x68];
+    bool m_bModifierActive=false;
+    int changes=0;
+    virtual void SetActive(bool active) {++changes;m_bModifierActive=active;}
     const NiRTTI* GetRTTI() const override { return type; }
 };
 const NiRTTI NiPSysModifier::ms_RTTI("base",nullptr);
@@ -49,18 +53,23 @@ struct NiGlobalStringTable {
 struct NiParticleSystem : NiObjectNET {
     static const NiRTTI ms_kRTTI;
     NiPSysModifier* mod=nullptr;
+    unsigned queries=0;
     const NiRTTI* GetRTTI() const override {return &ms_kRTTI;}
-    NiPSysModifier* GetModifier(NiFixedString s) {return s.m_kHandle ? mod : nullptr;}
+    NiPSysModifier* GetModifier(NiFixedString s) {++queries;return s.m_kHandle ? mod : nullptr;}
 };
 const NiRTTI NiParticleSystem::ms_kRTTI("psys",nullptr);
 struct NiFloatData {};
-struct NiStream {
+template<class Data> struct TestStream {
     unsigned m_uiNifFileVersion;
-    NiFloatData data;
+    Data data;
     int ids=0,loaded=0;
     void ReadLinkID() { ++ids; }
-    NiFloatData* GetLoadedObject() { ++loaded; return &data; }
+    Data* GetLoadedObject() { ++loaded; return &data; }
 };
+#ifndef TEST_PARTICLE_DATA
+#define TEST_PARTICLE_DATA NiFloatData
+#endif
+using NiStream=TestStream<TEST_PARTICLE_DATA>;
 struct NiUpdateData { float GetTime() {return 3.5f;} };
 struct NiViewerStringsArray { int count=0; const char* title=nullptr; };
 const char* NiViewerStrings_NiGetViewerString_Title(const char* title) {return title;}
@@ -69,6 +78,8 @@ struct NiInterpolator : NiObject {
     int calls=0; bool always=false,ok=true; float last=0; NiObjectNET* obj=nullptr;
     bool AlwaysUpdate() const {return always;}
     bool IsFloatValueSupported() {return true;}
+    virtual bool IsBoolValueSupported() {return false;}
+    virtual bool UpdateBool(float,NiObjectNET*,bool&) {return false;}
     bool UpdateFloat(float time,NiObjectNET* target,float& out) {
         ++calls;last=time;obj=target;out=.75f;return ok;
     }

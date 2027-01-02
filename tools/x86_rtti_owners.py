@@ -72,6 +72,8 @@ OWNERS = {
         ('012027a8', 'NiPSysAirFieldModifier', 'NiPSysFieldModifier', None),
         ('01202548', 'NiPSysGravityModifier', 'NiPSysModifier', None),
         ('01202528', 'NiPSysRotationModifier', 'NiPSysModifier', None),
+        ('012027f0', 'NiPSysModifierBoolCtlr', 'NiPSysModifierCtlr', None),
+        ('012026d0', 'NiPSysModifierActiveCtlr', 'NiPSysModifierBoolCtlr', 'NiPSysModifierActiveCtlr_ms_RTTI'),
         ('012027f8', 'NiPSysModifierFloatCtlr', 'NiPSysModifierCtlr', None),
         ('012027b8', 'NiPSysAirFieldAirFrictionCtlr', 'NiPSysModifierFloatCtlr', 'NiPSysAirFieldAirFrictionCtlr_ms_RTTI'),
         ('012027b0', 'NiPSysAirFieldInheritVelocityCtlr', 'NiPSysModifierFloatCtlr', None),

@@ -20031,3 +20031,27 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Follow up the separate C505C0 and C513F0 manager
   paths before replacing their private constructor and emitter calls.
   Link log SHA256: fb63899f737c0791809af8d81d8142bcfdd2df4681930a8ddb324c2c44432100.
+
+### 2027-01-02: Win32 particle modifier activation (vap420)
+
+- C29D00 now constructs the native 40h NiPSysModifierActiveCtlr. Verified
+  62-slot tables against 010C0D2C/010BEBBC: abstract 60/61, byte at +14,
+  virtual SetActive at +98 only on change. The leaf repeats the named
+  lookup after parent target validation; no subtype check. C32DF0
+  forwards to the inherited C313A0 comparison. CRT records FBB260 and
+  FBB6E0 establish the two native RTTI owners and their parent links.
+- C32BF0 uses the 20h timeline interpolator only below NIF 0A010068;
+  C32B80 uses the 18h Boolean interpolator for poses. C32CB0 preserves
+  the invalid-time flag, skip/always-update and failed evaluation paths.
+- Eight units compiled, 20 retired externals checked with no stranded
+  callers. /Od and /O2 passed the isolated active controller, modifier
+  binding, Boolean interpolation and float controller tests. Stream,
+  target and allocation boundaries are instrumented in the controller
+  test. Checked 10,926 CRT outputs, 6,925 callback relocations, 4,001
+  pre-main initializers and 224 native descriptors. No changed modular
+  members. Gamebryo/eight/combined probes: 0/0, 4,951/0, 4,810/0.
+- Strict Win32 105,221 -> 105,195 (-26), 131,191 -> 131,160 mentions.
+  No added names, increases or duplicates. Six-step startup 228 -> 226
+  (5,416 sections), removing the private C29D00 constructor and table.
+  Still LNK1120. Next: C28B20 and the position modifier loaders.
+  Link log SHA256: e588f5dd1c4c6ce2f5f1f4dac7f369eb297ec1efc76ba24a5243b10a15c1af05.
