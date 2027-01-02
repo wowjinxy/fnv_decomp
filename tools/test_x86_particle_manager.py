@@ -4,12 +4,15 @@ from test_x86_actor_stop import method, source
 from test_x86_pair_map import check
 from x86_media_access import GLOBALS
 from x86_sky_roots import MAIN
+from test_x86_master_particle import BOUNDARIES, MASTER_TEST
 
 
 def run():
     native = (ROOT / 'tools/x64/fnv_native_node.inl').read_text()
     body = (ROOT / 'tools/x64/fnv_win32_particle_manager.inl').read_text()
     master = (ROOT / 'tools/x64/fnv_win32_master_particle.h').read_text()
+    implementation = (ROOT / 'tools/x64/fnv_win32_master_particle.inl').read_text()
+    emitter = (ROOT / 'tools/x64/fnv_win32_multi_emitter.inl').read_text()
     body = body.replace('#include "fnv_win32_master_particle.h"', master[master.index('#include "NiTListItem.h"'):])
     header = (ROOT / 'tools/x64/fnv_win32_particle_manager.h').read_text()
     main = source(MAIN)
@@ -37,8 +40,12 @@ def run():
         PRELUDE, native[native.index('template<> ChildArrayBase::NiTArray'):native.index('NiObject* NiNode_CreateObject')],
         native[native.index('NiNode::~NiNode()'):native.index('#if defined(_M_IX86)')],
         '#include "fnv_win32_node_children.inl"',
+        BOUNDARIES,
         header[header.index('class BSWin32TaskletGroupData;'):],
         body[body.index('#include "fnv_native_tasklets.h"'):], slot, getter,
+        implementation[implementation.index('using ParticleArray ='):],
+        method(emitter, 'NiAVObject* BSMasterParticleSystem::NextEmitter()'),
+        MASTER_TEST,
         'void stop() {', clear, '}',
         next(l for l in main.splitlines() if 'constexpr char str_01082c28' in l),
         'void start(NiNode* p) {', create, '}', ADDON_FIXTURE,
@@ -67,31 +74,55 @@ NiRTTI::NiRTTI(const char* n, const NiRTTI* p) : m_pcName(n), m_pkBaseRTTI(p) {}
 using ChildPointer = NiPointer<NiAVObject>;
 using ChildArrayBase = NiTArray<ChildPointer, NiTNewInterface<ChildPointer>>;
 using NiFixedString = const char*;
-class NiViewerStringsArray {};
+class NiViewerStringsArray { public: unsigned count=0; };
 class CloningProcess {};
 class NiNode;
-class NiObject : public NiRefObject {};
-class NiAVObject : public NiObject {
+class NiParticles;
+struct NiStream;
+struct NiUpdateData {float fTime;};
+class NiObject : public NiRefObject {
+public:
+    virtual bool IsEqual(NiObject* p) const {return p!=nullptr;}
+    virtual bool RegisterStreamables(NiStream&){return true;}
+    virtual void LoadBinary(NiStream&){}
+    virtual void LinkObject(NiStream&){}
+    virtual void SaveBinary(NiStream&){}
+    virtual void PostLinkObject(NiStream&){}
+};
+class NiObjectNET : public NiObject {};
+class NiAVObject : public NiObjectNET {
 public:
     virtual const NiRTTI* GetRTTI() const { return nullptr; }
+    virtual NiParticles* IsParticlesGeom() const {return nullptr;}
+    virtual NiNode* IsSceneNode() const {return nullptr;}
     NiNode* m_pkParent = nullptr;
     const char* name = nullptr;
-    unsigned char pad[0x9c-16]{};
+    struct {const char* m_kHandle=nullptr;} m_kName;
+    enum { APP_CULLED=1 };
+    unsigned m_uFlags=0;
+    unsigned char pad[0x9c-24]{};
 };
 static unsigned copies, viewers;
+static float times[3];
+static unsigned passFlags;
 class NiNode : public NiAVObject {
 public:
     static const NiRTTI ms_kRTTI;
     NiNode(unsigned short = 0);
     ~NiNode() override;
     void SetName(const char* s) { name=s; }
+    NiNode* IsSceneNode() const override {return const_cast<NiNode*>(this);}
+    virtual void UpdateDownwardPass(NiUpdateData& d,unsigned f){times[0]=d.fTime;passFlags=f;}
+    virtual void UpdateSelectedDownwardPass(NiUpdateData& d,unsigned f){times[1]=d.fTime;passFlags=f;}
+    virtual void UpdateRigidDownwardPass(NiUpdateData&,unsigned){assert(false);}
     virtual NiObject* MakeClone(CloningProcess&) { assert(false); return nullptr; }
     virtual void GetViewerStrings(NiViewerStringsArray*) { ++viewers; }
     void CopyMemberData(NiNode* target, CloningProcess&) {
         assert(this != target);
         ++copies;
         target->SetName(name);
-        target->ReplaceNthObject(0, m_kChildren.m_pBase[0].m_pObject);
+        if(m_kChildren.m_usSize)
+            target->ReplaceNthObject(0, m_kChildren.m_pBase[0].m_pObject);
     }
     virtual void AttachChildInAvailableSlot(NiAVObject*, bool);
     virtual void AddObjectAt(unsigned, NiAVObject*);
@@ -184,9 +215,9 @@ static Loader* g_modelLoader;
 '''
 
 TEST = r'''
-struct Master : MasterParticleFields {
+struct Master : BSMasterParticleSystem {
     const NiRTTI* type = &masterParticleSystemType;
-    explicit Master(unsigned index) { id=index; size=0; }
+    explicit Master(unsigned index) { id=index; }
     const NiRTTI* GetRTTI() const override { return type; }
 };
 int main() {
@@ -278,9 +309,10 @@ int main() {
         assert(!first->m_pkParent && result.m_pObject==first && first->GetRefCount()==2);
         assert(mgr->childIndices[1]==~0u && mgr->FindChildIndex(second)==~0u);
         unsigned char system[0xda]{}, untouched[0xda]{};
-        unsigned char* systems[] = {nullptr,system,untouched};
-        second->systems=systems;
-        second->size=2;
+        second->systems.SetSize(3);
+        second->systems.SetAt(0,nullptr);
+        second->systems.SetAt(1,reinterpret_cast<NiParticles*>(system));
+        second->systems.m_pBase[2]=reinterpret_cast<NiParticles*>(untouched);
         system[0xd7]=45;
         system[0xd9]=82;
         mgr->ClearAllParticles();
@@ -295,6 +327,8 @@ int main() {
         root.RemoveObject(node);
         assert(second->GetRefCount()==1 && !second->m_pkParent);
     }
+    assert(!NiRefObject::ms_lObjectCount);
+    testMaster();
     assert(!NiRefObject::ms_lObjectCount);
 }
 '''

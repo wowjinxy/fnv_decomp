@@ -39,9 +39,12 @@ struct NiAVObject {
     unsigned m_uFlags=0;
     struct {float m_fScale=1;} m_kLocal;
 };
-struct MasterParticleFields : NiObject {
-    using Cell=NiTListItem<NiAVObject*>;
-    Cell *head=nullptr,*cursor=nullptr;
+class BSMasterParticleSystem : public NiObject {
+public:
+    struct Entry {NiAVObject* m_pObject;};
+    using Cell=NiTListItem<Entry>;
+    struct {Cell* m_pkHead=nullptr;} emitters;
+    Cell* cursor=nullptr;
     unsigned short activeCount=0;
     NiAVObject* NextEmitter();
 };
@@ -133,12 +136,12 @@ struct NiPSysEmitterCtlr : NiObject {
 TEST = r'''
 int main(){
     using C=BSPSysMultiTargetEmitterCtlr;
-    MasterParticleFields master,other;
+    BSMasterParticleSystem master,other;
     NiAVObject a,b,hidden,saved;
     a.m_kLocal.m_fScale=2; b.m_kLocal.m_fScale=4; hidden.m_uFlags=1;
-    MasterParticleFields::Cell row[4]={{row+1,nullptr,nullptr},{row+2,row,&hidden},
-        {row+3,row+1,&a},{nullptr,row+2,&b}};
-    master.head=master.cursor=row;
+    BSMasterParticleSystem::Cell row[4]={{row+1,nullptr,{nullptr}},{row+2,row,{&hidden}},
+        {row+3,row+1,{&a}},{nullptr,row+2,{&b}}};
+    master.emitters.m_pkHead=master.cursor=row;
     C c("dust",&master,2);
     assert(c.m_pkMaster==&master && c.m_usMaxFullEmitters==2);
     auto* tmp=static_cast<C*>(BSPSysMultiTargetEmitterCtlr_CreateObject());
@@ -202,7 +205,7 @@ int main(){
     c.m_usMaxFullEmitters=1; master.activeCount=65535;
     c.EmitParticles(1,1,0,0,1,65535);
     assert(e.count==11 && e.steps==1);
-    assert(row[0].m_pkNext==row+1 && row[3].m_element==&b);
+    assert(row[0].m_pkNext==row+1 && row[3].m_element.m_pObject==&b);
 }
 '''
 

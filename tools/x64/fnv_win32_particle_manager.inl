@@ -84,7 +84,7 @@ void BSParticleSystemManager::AttachChildInAvailableSlot(NiAVObject* child, bool
 {
     if (!child || child->GetRTTI() != &masterParticleSystemType)
         return;
-    const unsigned id = static_cast<MasterParticleFields*>(child)->id;
+    const unsigned id = static_cast<BSMasterParticleSystem*>(child)->id;
     if (id == ~0u)
         return;
     if (id < capacity) {
@@ -108,7 +108,7 @@ void BSParticleSystemManager::RemoveObject2(NiAVObject* child, NiAVObject** resu
     NiPointer<NiAVObject> hold;
     NiNode::RemoveObject2(child, &hold.m_pObject);
     if (hold.m_pObject)
-        childIndices[static_cast<MasterParticleFields*>(hold.m_pObject)->id] = ~0u;
+        childIndices[static_cast<BSMasterParticleSystem*>(hold.m_pObject)->id] = ~0u;
     SetParticleOutput(result, hold.m_pObject);
 }
 
@@ -127,7 +127,7 @@ void BSParticleSystemManager::ReplaceNthObject2(unsigned, NiAVObject*, NiAVObjec
 // 45A049..45A07C: the form's registry index and its master ID are distinct.
 void BSParticleSystemManager::ConfigureMaster(NiNode* node, unsigned index, unsigned id, unsigned short addon)
 {
-    auto* master = static_cast<MasterParticleFields*>(node);
+    auto* master = static_cast<BSMasterParticleSystem*>(node);
     master->index = index;
     master->id = id;
     master->addonIndex = addon;
@@ -144,12 +144,9 @@ void BSParticleSystemManager::ClearAllParticles()
 {
     const unsigned count = m_kChildren.m_usSize;
     for (unsigned i = 0; i < count; ++i) {
-        auto* master = static_cast<MasterParticleFields*>(m_kChildren.m_pBase[i].m_pObject);
+        auto* master = static_cast<BSMasterParticleSystem*>(m_kChildren.m_pBase[i].m_pObject);
         if (!master)
             continue;
-        const unsigned size = master->size;
-        for (unsigned j = 0; j < size; ++j)
-            if (auto* system = master->systems[j])
-                system[0xd8] = 1;
+        master->ClearAllParticles();
     }
 }

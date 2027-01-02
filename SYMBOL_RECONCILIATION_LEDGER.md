@@ -20001,3 +20001,33 @@ the topic-info, topic and quest field reads on DialogueItem.
   Still LNK1120. Next: BSMasterParticleSystem_CreateObject; verify full
   ownership, table and loaded list before using the 0xE0 allocation.
   Link log SHA256: 2287d14ffe51072fd50aaf84475a9921b33f8465f3c270deeb3e37065f59affd.
+
+### 2027-01-02: Win32 master particle system (vap419)
+
+- C5E5A0 now constructs the 0xE0 NiNode-derived master. COFF and PC
+  010C2FB4 agree on all 13 overrides of 64 slots (0, 2, 18-24, 27,
+  41-43); ProcessClone stays inherited. The two scalar deleting
+  destructors C5EB20/C5ECA0 are compiler generated. Retired C5DB90's
+  second private list/array implementation in the texture manager.
+- Owned emitter references use the native pool. C5DCD0 releases the
+  search reference before taking the insertion reference. Preserve
+  pruning and cursor rotation, child-only updates, elapsed time across
+  all three downward passes, and maxCount-only cloning after NiNode.
+  Particle array entries are borrowed, including holes. Stream versions
+  below 16 rebuild from children; newer streams use saved links.
+- Nine Win32 units compiled; 75 retired external spellings checked, no
+  stranded callers. Verified 10,926 CRT owners, 6,925 relocations,
+  4,001 initializers and 222 descriptors. /Od and /O2 manager/master,
+  multi-emitter and shared list tests passed. Native allocator, list
+  pool and child management exercised with instrumented scene, stream
+  and clone boundaries, not an in-game test.
+- BSShader (106 members) 3,229 -> 3,223. All 255 Bethesda combinations
+  linked without duplicates; all 128 containing BSShader lost exactly
+  six names, no additions. Eight 4,957 -> 4,951; combined 4,816 -> 4,810.
+  Standalone Gamebryo still 0/0.
+- Strict Win32 105,262 -> 105,221 (-41); 131,235 -> 131,191 mentions.
+  No additions, increases or duplicates. Six-deep startup 229 -> 228
+  (5,415 sections), removing BSMasterParticleSystem_CreateObject.
+  Still LNK1120. Follow up the separate C505C0 and C513F0 manager
+  paths before replacing their private constructor and emitter calls.
+  Link log SHA256: fb63899f737c0791809af8d81d8142bcfdd2df4681930a8ddb324c2c44432100.

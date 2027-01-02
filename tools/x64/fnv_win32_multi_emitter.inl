@@ -25,7 +25,7 @@ BSPSysMultiTargetEmitterCtlr::BSPSysMultiTargetEmitterCtlr()
 
 // @fnv 0x00c5c3c0
 BSPSysMultiTargetEmitterCtlr::BSPSysMultiTargetEmitterCtlr(
-    const char* name, MasterParticleFields* master, unsigned short limit)
+    const char* name, BSMasterParticleSystem* master, unsigned short limit)
     : NiPSysEmitterCtlr(name), m_pkMaster(master), m_usMaxFullEmitters(limit)
 {
 }
@@ -67,7 +67,7 @@ void BSPSysMultiTargetEmitterCtlr::ProcessClone(CloningProcess& process)
     auto* copy = static_cast<BSPSysMultiTargetEmitterCtlr*>(mapped);
     // PC reuses the output slot: a miss leaves it unchanged.
     process.m_pCloneMap->GetAt(m_pkMaster, mapped);
-    copy->m_pkMaster = reinterpret_cast<MasterParticleFields*>(mapped);
+    copy->m_pkMaster = reinterpret_cast<BSMasterParticleSystem*>(mapped);
 }
 
 // @fnv 0x00c5cc30
@@ -79,7 +79,7 @@ void BSPSysMultiTargetEmitterCtlr::LoadBinary(NiStream& stream)
     in->m_uiAbsoluteCurrentPos += in->m_pfnRead(in, &m_usMaxFullEmitters, 2, &width, 1);
     if (!m_usMaxFullEmitters)
         m_usMaxFullEmitters = 1;
-    m_pkMaster = static_cast<MasterParticleFields*>(stream.DeserializeObject());
+    m_pkMaster = static_cast<BSMasterParticleSystem*>(stream.DeserializeObject());
 }
 
 // @fnv 0x00c5cc90
@@ -123,12 +123,12 @@ void BSPSysMultiTargetEmitterCtlr::GetViewerStrings(NiViewerStringsArray* string
 }
 
 // @fnv 0x00c5ce40
-NiAVObject* MasterParticleFields::NextEmitter()
+NiAVObject* BSMasterParticleSystem::NextEmitter()
 {
     auto* cell = cursor;
     cursor = cell->m_pkNext;
-    auto* object = cell->m_element;
+    auto* object = cell->m_element.m_pObject;
     if (!cursor)
-        cursor = head;
+        cursor = emitters.m_pkHead;
     return object;
 }

@@ -5,14 +5,14 @@ from x86_scene_owners import OWNER, VARIANTS, OB1, EHS, RTM
 
 HEADER = '''#pragma once
 #include "NiPSysEmitterCtlr.h"
-struct MasterParticleFields;
+class BSMasterParticleSystem;
 
 class BSPSysMultiTargetEmitterCtlr : public NiPSysEmitterCtlr
 {
 public:
     static const NiRTTI ms_RTTI;
     BSPSysMultiTargetEmitterCtlr();
-    BSPSysMultiTargetEmitterCtlr(const char*, MasterParticleFields*, unsigned short);
+    BSPSysMultiTargetEmitterCtlr(const char*, BSMasterParticleSystem*, unsigned short);
     ~BSPSysMultiTargetEmitterCtlr() override;
     const NiRTTI* GetRTTI() const override;
     NiObject* MakeClone(CloningProcess&) override;
@@ -27,7 +27,7 @@ public:
     void CopyMemberData(BSPSysMultiTargetEmitterCtlr*, CloningProcess&);
     void EmitParticles(float, float, float, float, float, float);
 
-    MasterParticleFields* m_pkMaster; // borrowed
+    BSMasterParticleSystem* m_pkMaster; // borrowed
     unsigned short m_usMaxFullEmitters;
 };
 
