@@ -33,8 +33,8 @@ NiNode* ModelLoader::LoadFile(const char* path, int lod, bool prepare, bool supp
     Model* model;
     {
         FUN_0043c6e0::FUN_0043c830 queued(const_cast<char*>(path), 0, lod, prepare, 0);
-        reinterpret_cast<fnv_00447080::FUN_00443ff0Class*>(&queued)->QueuedModel_SetFaceGenModel(faceGen);
-        reinterpret_cast<fnv_00447080::FUN_00447190_dummy*>(&queued)->QueuedModel_SetForceLoad(1);
+        SetFaceGenModel(&queued, faceGen);
+        SetForceLoad(&queued, true);
         reinterpret_cast<FUN_0043ccf0_s*>(&queued)->QueuedModel_Run();
         reinterpret_cast<FUN_0043d180_s*>(&queued)->QueuedModel_Finish();
         model = queued.model;
@@ -56,20 +56,45 @@ def loader(text):
     text = block(text, 'struct FUN_0043acb0_shell : public Model', 'namespace fnv_0043b1b0 {', '')
     text = block(text, 'struct FUN_00443190_shell : public Model', '// @fnv 0x004431b0', '')
     text = block(text, 'struct FUN_00445300_shell : public ModelLoader', 'void __cdecl MLSetFlag_16', '')
+    text = block(text, 'void __cdecl MLSetFlag_16(unsigned char, void*);',
+                 'struct FUN_004472a0_shell : public ModelLoader', '')
+    text = block(text, 'void __cdecl SetFlag20(unsigned char, unsigned char*);', 'namespace fnv_00446a10 {', '')
     text = block(text, 'struct FUN_004472a0_shell : public ModelLoader', 'struct BGSAcousticSpace;', '')
     text = block(text, 'namespace fnv_00448920 {', 'struct FUN_00448a60_struct', '')
     text = block(text, 'struct FUN_0043b410_class\n', '// @fnv 0x0043c3b0', '')
     text = block(text, 'struct FUN_00447080_shell : public ModelLoader', 'namespace FUN_0043c6e0 {', '')
     text = edit(text, '    Flt model;\n    unsigned int pad2[5];',
-                '    Model* model;\n    unsigned int pad2[4];')
-    text = edit(text, '~FUN_0043c830();\n};\n}\nstruct FUN_00443ff0Class\n', '''~FUN_0043c830();
-};
+                '    Model* model;\n    unsigned pad34[2];\n    unsigned char flags;\n    float distance;')
+    text = block(text, 'struct FUN_00443ff0Class\n', 'struct FUN_0043ccf0_s\n', '''using PendingModel = FUN_0043c6e0::FUN_0043c830;
+static_assert(sizeof(PendingModel) == 0x44);
+static_assert(offsetof(PendingModel, model) == 0x30);
+static_assert(offsetof(PendingModel, flags) == 0x3c);
+static_assert(offsetof(PendingModel, distance) == 0x40);
+
+// The four callers hold different partial views. Read/write just the
+// byte at +3C; do not treat their vtables or ownership as interchangeable.
+// @fnv 0x00443ff0 -> 44AFB0
+static void SetFaceGenModel(void* task, unsigned char enabled)
+{
+    SetFlag20(enabled, static_cast<unsigned char*>(task) + offsetof(PendingModel, flags));
 }
-static_assert(sizeof(FUN_0043c6e0::FUN_0043c830) == 0x44);
-static_assert(offsetof(FUN_0043c6e0::FUN_0043c830, model) == 0x30);
-struct FUN_00443ff0Class
+
+// @fnv 0x00447190 -> 44AF70
+static void SetForceLoad(void* task, bool enabled)
+{
+    MLSetFlag_16(enabled, static_cast<unsigned char*>(task) + offsetof(PendingModel, flags));
+}
+
 ''')
     text = block(text, 'struct FUN_00443190_s\n', 'namespace fnv_00447a40 {', LOAD)
+    text = edit(text, '    void QueuedModel_SetFaceGenModel(bool abValue);\n', '')
+    text = edit(text, '    void QueuedModel_SetFaceGenModel(unsigned char abValue);\n', '')
+    text = edit(text, '    void SetFlag(bool);\n', '')
+    text = edit(text, '((QPtr444*)&kNewTask)->Modelloader_GetReferencedThis()->QueuedModel_SetFaceGenModel(bFlagC);',
+                'fnv_00447080::SetFaceGenModel(((QPtr444*)&kNewTask)->Modelloader_GetReferencedThis(), bFlagC);')
+    text = edit(text, 'spNew->SetFlag(abFlag);', 'fnv_00447080::SetFaceGenModel(spNew.operator->(), abFlag);')
+    text = edit(text, '((QNewFile*)sp)->QueuedModel_SetFaceGenModel(abFaceGenModel);',
+                'fnv_00447080::SetFaceGenModel((QNewFile*)sp, abFaceGenModel);')
 
     # 0043D180 Finish: publish after fade setup. A lost insertion
     # replaces the queued reference with the already published model.

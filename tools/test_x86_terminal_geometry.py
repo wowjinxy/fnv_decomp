@@ -8,6 +8,8 @@ from x86_terminal_geometry import LOADER, MENU, RELEASE, TERMINAL
 def run():
     native = source('tools/x64/fnv_native_model_loader.cpp')
     model = source(LOADER)
+    assert model.count('fnv_00447080::SetFaceGenModel(') == 3
+    assert 'QueuedModel_SetFaceGenModel(' not in model and 'QueuedModel_SetForceLoad(' not in model
     terminal = source(TERMINAL)
     menu = source(MENU)
     cleanup = source(RELEASE)
@@ -21,6 +23,7 @@ def run():
                           native.index('void ModelLoader::CancelAllFiles_00448420()')],
             method(model, 'Model::Model(const char*'), method(model, 'Model::~Model()'),
             method(source('src/fallout_shared/tes.cpp'), 'void ModelLoader::ReleaseFile('),
+            method(model, 'void MLSetFlag_16(bool'), method(model, 'void SetFlag20(unsigned char'),
             model[model.index('namespace fnv_00447080 {'):model.index('namespace fnv_00447a40 {')],
             method(menu, 'float __fastcall GetRenderedMenuFieldB4('),
             cleanup[cleanup.index('const char FnvTerminal::Path[]'):cleanup.index('// @fnv 0x007ffe00')],
@@ -106,15 +109,32 @@ namespace fnv_00447080 {
 static int step;
 using Pending = FUN_0043c6e0::FUN_0043c830;
 FUN_0043c6e0::FUN_0043c830::FUN_0043c830(char* path, int priority, int lod, bool prepare, int increment)
-    : model(nullptr) {
+    : model(nullptr), flags(0x85), distance(17.5f) {
     assert(!strcmp(path, "missing") && priority == 0 && lod == 4 && prepare && !increment);
     assert(step++ == 0);
 }
-void FUN_00443ff0Class::QueuedModel_SetFaceGenModel(unsigned char face) { assert(step++ == 1 && face); }
-void FUN_00447190_dummy::QueuedModel_SetForceLoad(unsigned char force) { assert(step++ == 2 && force); }
-void FUN_0043ccf0_s::QueuedModel_Run() { assert(step++ == 3); }
-void FUN_0043d180_s::QueuedModel_Finish() { assert(step++ == 4); }
-FUN_0043c6e0::FUN_0043c830::~FUN_0043c830() { assert(step++ == 5); }
+void FUN_0043ccf0_s::QueuedModel_Run() {
+    auto* task = reinterpret_cast<Pending*>(this);
+    assert(step++ == 1 && task->flags == 0xb5 && task->distance == 17.5f);
+}
+void FUN_0043d180_s::QueuedModel_Finish() { assert(step++ == 2); }
+FUN_0043c6e0::FUN_0043c830::~FUN_0043c830() { assert(step++ == 3); }
+
+void check_flags() {
+    for (unsigned initial=0; initial<256; ++initial) {
+        for (unsigned value : {0u, 1u, 2u, 255u}) {
+            unsigned char bytes[0x44];
+            memset(bytes, 0xa5, sizeof(bytes));
+            bytes[0x3c] = static_cast<unsigned char>(initial);
+            SetFaceGenModel(bytes, static_cast<unsigned char>(value));
+            assert(bytes[0x3c] == (value ? (initial | 0x20) : (initial & ~0x20)));
+            bytes[0x3c] = static_cast<unsigned char>(initial);
+            SetForceLoad(bytes, value != 0);
+            assert(bytes[0x3c] == (value ? (initial | 0x10) : (initial & ~0x10)));
+            for (unsigned i=0; i<sizeof(bytes); ++i) assert(i==0x3c || bytes[i]==0xa5);
+        }
+    }
+}
 }
 
 static Model* Make(BSFadeNode& node) {
@@ -150,7 +170,8 @@ int main()
     assert(Table::Bucket(a) == Table::Bucket(b));
     Model* x = Make(first), *y = Make(second);
     assert(loader.AddModel(a, x) && loader.AddModel(b, y) && !loader.AddModel(a, y));
-    assert(!loader.LoadFile("missing", 4, true, false, true, false) && fnv_00447080::step == 6);
+    fnv_00447080::check_flags();
+    assert(!loader.LoadFile("missing", 4, true, false, true, false) && fnv_00447080::step == 4);
     NiPointer<Model> ref(nullptr);
     assert(loader.FindModel(a, ref) && ref.m_pObject == x && x->objectRefs == 1);
     assert(!loader.FindModel("Terminals/Test5.NIF", ref) && !ref.m_pObject && !x->objectRefs);

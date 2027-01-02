@@ -19679,3 +19679,22 @@ the topic-info, topic and quest field reads on DialogueItem.
   Modules unchanged: Gamebryo 16 0/0, eight and 8+16 4,963/4,822.
   Next: verify 443FF0/447190 flag writes in 447080 and 443D30.
   Link log SHA256: 35b404185d314f56922466e64137658769e1d96b1f05a656445a99d53d7a5d37.
+
+### 2027-01-02: Win32 model queue flags (vap405)
+
+- 443F99/444260/4444E0/4470F7 call 443FF0 -> 44AFB0 (0x20).
+  447101 calls 447190 -> 44AF70 (0x10). Both target +3C, not
+  +34. Reuse the two byte operations without merging queue layouts.
+  Synchronous task view size 0x44, model +30, distance +40.
+- Rebuilt 803; fresh source matched. COFF confirmed the four face
+  calls, one force call and the two original flag helpers, no stranded
+  consumers. Terminal geometry /Od and /O2: every initial byte, clear
+  and nonzero values, surrounding bytes, cache hits, failed load and
+  releases. IO and queue workers are test boundaries. CRT checks
+  10,926/6,925/4,001 and 215 descriptors passed. No affected module
+  members; Gamebryo 16 0/0, eight and 8+16 4,963/4,822.
+- Strict Win32 105,488 -> 105,482 (-6), 131,514 -> 131,508 mentions,
+  zero new names, increases or duplicates. Startup 246 -> 244 (5,373
+  sections). Still LNK1120. Next: 443D30 model queue wrapper and
+  43C6E0/43C830 lifetime before connecting 43CCF0/43D180.
+  Link log SHA256: e54b7825d9787d0d1fc613246bc020580c585febaf9aa0e85f1de1af60becd10.
