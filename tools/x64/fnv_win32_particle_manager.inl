@@ -1,5 +1,6 @@
 #include "fnv_win32_particle_manager.h"
 #include "fnv_native_tasklets.h"
+#include "fnv_win32_master_particle.h"
 #include "MemoryManager.h"
 #include "NiRTTI.h"
 #include <cstring>
@@ -11,23 +12,6 @@ const NiRTTI BSParticleSystemManager::ms_kRTTI("BSParticleSystemManager", &NiNod
 const NiRTTI masterParticleSystemType("BSMasterParticleSystem", &NiNode::ms_kRTTI);
 
 namespace {
-// Only the accessed prefix of a BSMasterParticleSystem, not its allocation size.
-struct MasterParticleFields : NiNode {
-    unsigned char unknownAC[0x10];
-    unsigned short addonIndex;
-    unsigned char unknownBE[6];
-    unsigned id;
-    unsigned index;
-    unsigned char unknownCC[4];
-    unsigned char** systems;
-    unsigned short maxSize;
-    unsigned short size;
-};
-static_assert(offsetof(MasterParticleFields, addonIndex) == 0xbc);
-static_assert(offsetof(MasterParticleFields, id) == 0xc4);
-static_assert(offsetof(MasterParticleFields, index) == 0xc8);
-static_assert(offsetof(MasterParticleFields, systems) == 0xd0);
-static_assert(offsetof(MasterParticleFields, size) == 0xd6);
 static_assert(offsetof(NiNode, m_kChildren) == 0x9c);
 
 unsigned* NewParticleIndices(unsigned size)

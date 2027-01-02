@@ -19975,3 +19975,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   emitter vtable retired. Still LNK1120. Next: C5CBB0 factory, clone,
   stream and multi-target emission. Check inherited pure slots separately.
   Link log SHA256: 98bec6417b95178a8c4e50f91b6bd82362bfe55d28bb7162c02ee57ca97e64b8.
+
+### 2027-01-02: Win32 multi-target particle controller (vap418)
+
+- C5CBB0 now provides the NiObject-returning factory used by the PC
+  loader. The 64h controller owns its 61-slot table and 01203340 RTTI;
+  checked all 11 overrides, including C5C470 in slot 37. The borrowed
+  master at +5C is resolved on load and remapped after cloning. C5E010
+  checks exact controller RTTI. C46E70 uses A7D5E0's real string return.
+- C5C790 uses the master list cursor at +C0, wraps without unlinking,
+  skips culled and null entries, and restores the saved emitter and scale.
+  Kept the signed product comparison, low-word cap and zero-step fallback.
+  The shared master view is a prefix only, not a complete allocation.
+- Ten Win32 units compiled. No stranded external references; 222 native
+  descriptors and 10,926 CRT outputs checked. No changed library members.
+  Standalone/8/combined probes remain 0/0, 4,957/0, 4,816/0. Isolated
+  /Od and /O2 tests passed for the multi-target controller, manager,
+  emitter lifetime, particle limits, emitter/time slots and controller
+  properties/targets. Native allocator tested with Win32 generated headers;
+  the scene, clone map, stream and rate boundaries in the new test are
+  instrumented, not a running game.
+- Strict Win32 105,289 -> 105,262 (-27), 131,265 -> 131,235 mentions.
+  No additions, increases or duplicate definitions. Six-deep startup
+  230 -> 229 (5,402 sections), removing BSPSysMultiTargetEmitterCtlr_CreateObject.
+  Still LNK1120. Next: BSMasterParticleSystem_CreateObject; verify full
+  ownership, table and loaded list before using the 0xE0 allocation.
+  Link log SHA256: 2287d14ffe51072fd50aaf84475a9921b33f8465f3c270deeb3e37065f59affd.

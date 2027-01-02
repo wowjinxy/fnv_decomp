@@ -9,6 +9,8 @@ from x86_sky_roots import MAIN
 def run():
     native = (ROOT / 'tools/x64/fnv_native_node.inl').read_text()
     body = (ROOT / 'tools/x64/fnv_win32_particle_manager.inl').read_text()
+    master = (ROOT / 'tools/x64/fnv_win32_master_particle.h').read_text()
+    body = body.replace('#include "fnv_win32_master_particle.h"', master[master.index('#include "NiTListItem.h"'):])
     header = (ROOT / 'tools/x64/fnv_win32_particle_manager.h').read_text()
     main = source(MAIN)
     tes = source('src/fallout_shared/tes.cpp')
@@ -46,7 +48,7 @@ def run():
         method(tes, 'void TES::UnloadAddonNodes()'),
         method(tes, 'void TES::PreloadAddonNodes()'), TEST,
     ]), headers=['include/' + name + '.h' for name in (
-        'NiPointer', 'MemoryManager', 'BSWin32TaskletData', 'LockPrimitive', 'AutoMemContext')],
+        'NiPointer', 'NiTListItem', 'MemoryManager', 'BSWin32TaskletData', 'LockPrimitive', 'AutoMemContext')],
         companions=[source('src/bssystem/console/bsconsoletaskletmanager.cpp') + '\n' +
                     '\n'.join(line for line in lock.splitlines() if line.startswith('LockPrimitive::'))],
         native_allocator=True)
