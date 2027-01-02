@@ -19949,3 +19949,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   232 (5,396 sections). Still LNK1120. Next: native parent construction
   and C1C630 update before replacing the C5CBB0 multi-target shell.
   Link log SHA256: f242f8185e5ece35ff79bf4d3a44576a59c21270d318590a6de7b343613cd460.
+
+### 2027-01-02: Win32 native emitter lifetime and update (vap417)
+
+- C1C390 and C1C280 now construct NiPSysEmitterCtlr directly, with a
+  61-slot native table. Only the named path writes the +44 borrowed rate
+  cache. C1C300 frees the age buffer before releasing the active channel
+  and modifier base. Checked compiled constructor stores and destructor
+  relocations. C1C570 and C1C5E0 keep the original 5Ch allocation and
+  separate null handling. No external emitter vtable on that path.
+- C1C630 now calls A36250 on the time controller and C1C3C0 on the real
+  emitter at all four sites. Checked +D4 system time and +A4 emitter
+  dispatch. C1BEB0 / C1C240 use AA1070 and AA10F0; the set at +50 stores
+  capacity before live count despite the reconstructed names.
+- Six units rebuilt; seven inputs reproduced. No stranded callers. CRT
+  10,926/6,925/4,001, 221 typed descriptors. No library member changed;
+  probes remain 0/0, 4,957/0, 4,816/0. Win32 /Od and /O2 isolated
+  timing and lifetime probe passed with the native allocator, including
+  wrap, controller transition, cap, growth, reuse and release. Disk guard
+  deferred repeated vap416 probes; all 12 extracted methods and channel
+  lookup are unchanged. No in-game or complete startup test yet.
+- Strict Win32 105,297 -> 105,289 (-8), 131,277 -> 131,265 mentions.
+  No missing names added, no increases, zero duplicates. Six-deep startup
+  232 -> 230 (5,399 sections): ConstructModifierCtlr and the external
+  emitter vtable retired. Still LNK1120. Next: C5CBB0 factory, clone,
+  stream and multi-target emission. Check inherited pure slots separately.
+  Link log SHA256: 98bec6417b95178a8c4e50f91b6bd82362bfe55d28bb7162c02ee57ca97e64b8.

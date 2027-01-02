@@ -437,6 +437,7 @@ from x86_particle_manager import particle_manager
 from x86_queued_model import queued_model
 from x86_model_paths import model_paths
 from x86_emitter_slots import emitter_slots
+from x86_emitter_lifetime import emitter_lifetime
 from x86_animation_clocks import animation_clocks
 from x86_combat_gravity import combat_gravity
 from x86_process_lifetime import process_lifetime
@@ -2315,6 +2316,7 @@ def port_source(source, relative, arch='x64'):
         result = queued_model(result, relative)
         result = model_paths(result, relative)
         result = emitter_slots(result, relative)
+        result = emitter_lifetime(result, relative)
     return result
 
 
