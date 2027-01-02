@@ -32,8 +32,8 @@ def shader_loaders(text, path):
     if path != MANAGER:
         return text
     for key, name in SHADER_KEYS:
-        # Four descriptors already have native owners. The other fourteen
-        # still use these external arrays; keep a single address for each.
+        # Some descriptors have native owners. Keep the loader keys
+        # independent of the order in which the type records initialize.
         symbol = f'g_{key}_arg0'
         if text.count(f'NiStream::RegisterObjectLoader({symbol}, ') != 1:
             raise ValueError('Missing or repeated shader key ' + symbol)

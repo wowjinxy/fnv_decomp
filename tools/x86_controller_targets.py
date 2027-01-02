@@ -54,15 +54,7 @@ extern const NiRTTI NiTexturingProperty_ms_RTTI("NiTexturingProperty", &NiProper
         return '#include "NiRTTI.h"\n' + edit(text, 'GlobalObjectO2_00a7b610* NiTexturingProperty_GetRTTI()',
                                               'const NiRTTI* NiTexturingProperty_GetRTTI()')
     if path == 'src/staging/blk_00bc0000_o2.cpp':
-        # 010BAA38 + E8 -> BC3260; 010BA858 + E8 -> BC3050.
-        for cls, prop in (('InterpDerivedBc36', 'BSShaderPPLightingProperty'),
-                          ('BSMaterialEmittanceMultController', 'NiMaterialProperty')):
-            start = f'struct {cls} : NiFloatInterpController\n{{\n'
-            text = edit(text, start + '};', start + f'''    bool TargetIsRequired(NiObjectNET* target) const override
-    {{
-        return HasControllerProperty(target, {prop}::ms_RTTI);
-    }}
-}};''')
+        # The concrete shader controllers use the same slot-58 predicate.
         return PROPERTY_TEST + '#include "NiMaterialProperty.h"\n' + text
     if path == 'include/NiInterpController.h':
         # MSVC groups overloads in reverse declaration order. PC 01096BD4,

@@ -14,40 +14,27 @@ def check_properties():
 #include <cassert>
 struct NiRTTI { const NiRTTI* m_pkBaseRTTI = nullptr; };
 struct NiObjectNET {
-    const NiRTTI* type;
+    const NiRTTI* type = nullptr;
     virtual const NiRTTI* GetRTTI() const { return type; }
 };
-struct NiFloatInterpController {
-    virtual bool TargetIsRequired(NiObjectNET*) const = 0;
-};
-struct NiTextureTransformController : NiFloatInterpController {
-    bool TargetIsRequired(NiObjectNET*) const override;
+struct NiTextureTransformController {
+    bool TargetIsRequired(NiObjectNET*) const;
 };
 const NiRTTI NiTexturingProperty_ms_RTTI;
-struct NiMaterialProperty { static inline const NiRTTI ms_RTTI{}; };
-struct BSShaderPPLightingProperty { static inline const NiRTTI ms_RTTI{}; };
 ''', predicate, method(texturing, 'bool NiTextureTransformController::TargetIsRequired('),
-        method(lighting, 'struct InterpDerivedBc36 :') + ';',
-        method(lighting, 'struct BSMaterialEmittanceMultController :') + ';', r'''
+        # The concrete shader controllers are tested in test_x86_shader_controllers.
+        r'''
 int main() {
     NiTextureTransformController a;
-    InterpDerivedBc36 b;
-    BSMaterialEmittanceMultController c;
-    NiFloatInterpController* controllers[] = {&a, &b, &c};
-    const NiRTTI* props[] = {&NiTexturingProperty_ms_RTTI, &BSShaderPPLightingProperty::ms_RTTI,
-                              &NiMaterialProperty::ms_RTTI};
     NiObjectNET obj;
-    for (int i=0; i<3; ++i) {
-        obj.type = nullptr;
-        assert(!controllers[i]->TargetIsRequired(nullptr) && !controllers[i]->TargetIsRequired(&obj));
-        for (int j=0; j<3; ++j) {
-            obj.type = props[j];
-            assert(controllers[i]->TargetIsRequired(&obj) == (i==j));
-            const NiRTTI derived{props[j]};
-            obj.type = &derived;
-            assert(controllers[i]->TargetIsRequired(&obj) == (i==j));
-        }
-    }
+    assert(!a.TargetIsRequired(nullptr) && !a.TargetIsRequired(&obj));
+    const NiRTTI wrong{}, derived{&NiTexturingProperty_ms_RTTI};
+    obj.type = &wrong;
+    assert(!a.TargetIsRequired(&obj));
+    obj.type = &NiTexturingProperty_ms_RTTI;
+    assert(a.TargetIsRequired(&obj));
+    obj.type = &derived;
+    assert(a.TargetIsRequired(&obj));
 }
 ''']))
 

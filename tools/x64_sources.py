@@ -269,6 +269,7 @@ from x86_manager_binding import manager_binding
 from x86_sequence_loader import sequence_loader
 from x86_float_slots import float_slots
 from x86_alpha_loader import alpha_loader
+from x86_shader_controllers import shader_controllers
 from x86_uv_controller import uv_controller
 from x86_uv_data import uv_data
 from x86_material_registry import material_registry
@@ -2307,6 +2308,7 @@ def port_source(source, relative, arch='x64'):
         result = target_binding(result, relative)
         result = additional_depth(result, relative)
         result = texture_maps(result, relative)
+        result = shader_controllers(result, relative)
         result = material_lifecycle(result, relative)
         result = particle_manager(result, relative)
         result = queued_model(result, relative)

@@ -19891,3 +19891,37 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates. Still LNK1120. Next: TileShaderProperty and controller
   factories in the same shader registration sequence.
   Link log SHA256: 87d5bc3c633bb46ef9145bc58101d75d44e5c612a3a2203bda82009cf219dc83.
+
+### 2027-01-02: Win32 shader float controller startup factories (vap415)
+
+- B4F1A0 registers BC3190, BC33F0 and BC36A0. Return NiObject* from
+  38h controllers, using NiMemObject and inherited float-controller
+  construction, release and copy. Replace the old DAT tables and split
+  RTTI storage with FBAA30, FBAA60 and FBAA90 linked to 011F4220.
+- Checked PC tables 010BA858, 010BA948 and 010BAA38 against the 60-entry
+  COFF tables (including slots 2,18-20,24,37,58-59). All link via BC3540;
+  only refraction loads the old link ID below 0A010068. Emittance advances
+  the revision even on ties. Fire period uses signed half adjustment;
+  B66700 clamps power with ordered comparisons. Retained the signed delete
+  overload used by three unrelated destructors after a trial link detected
+  changed imports. No increased mentions in the final link.
+- Slot 59 of NiFloatInterpController is pure; bind NiTextureTransformController
+  to A46660 and use A36250 at A464B7. Invalid maps leave output alone;
+  absent transforms return zero. All 11 Win32 units compiled and 15 fresh
+  inputs matched. No stranded callers across 3,020 objects. CRT clean
+  10,926/6,925/4,001 and 220 typed records. /Od and /O2 shader controllers,
+  pose, target type and ID checks, shader registrations, alpha and texture
+  map tests passed. Recording peers in the controller test, no game launch.
+- Rebuilt BSShader (106). Gamebryo 16 standalone 0/0, eight 4,957 and
+  8+16 4,816 with zero duplicates. In the smaller links CreateInterpDerivedBc36
+  is replaced by BSRefractionStrengthController_CreateObject (provider is
+  in staging, outside the eight). No modular reduction claimed. Completed
+  92 subset links through size 3, duplicate-free; free-space guard stopped
+  the sweep during size 4. Compared all 255 subset archive symbol sets:
+  identical definitions, only 0131 changed across 243 members, with the
+  single undefined name change. Finish subset links at size 4 when safe.
+- Strict Win32 vs vap414: 105,341 -> 105,311 (-30), mentions 131,332 ->
+  131,297; six-deep startup 235 -> 232 (5,396 sections). No new missing
+  names or duplicates. Still LNK1120. Next: C5CBB0 multi-target emitter;
+  verify its 64h layout and parent slots before replacing the local class.
+  Link log SHA256: 2e4675ee7b7f3592f2234baca5c55f114038886d6d6d4024cd65d9218b5bc48a.
