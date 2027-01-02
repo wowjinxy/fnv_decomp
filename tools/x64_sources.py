@@ -54,6 +54,7 @@ from x86_skin_bones import skin_bones
 from x86_face_geometry import face_geometry
 from x86_shader_loaders import shader_loaders
 from x86_rtti_owners import rtti_owners
+from x86_texture_sets import texture_sets
 from x86_combat_targets import group_accessors
 from x86_native_keys import native_keys
 from x86_refcount_calls import native_refcounts
@@ -1902,6 +1903,7 @@ def port_source(source, relative, arch='x64'):
         result = face_geometry(result, relative)
         result = shader_loaders(result, relative)
         result = rtti_owners(result, relative)
+        result = texture_sets(result, relative)
         result = group_accessors(result, relative)
         result = native_keys(result, relative)
         result = native_refcounts(result, relative)

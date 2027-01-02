@@ -19844,3 +19844,19 @@ the topic-info, topic and quest field reads on DialogueItem.
   131,364, no additions or duplicates. Same 236 startup stops in 5,396
   sections. Still LNK1120. Next: BSShaderTextureSet stream factory.
   Link log SHA256: 9860ca28db49206414b2e8057fb973c0622d91b25229fea96ef9b912b06fac08.
+
+### 2027-01-02: Win32 shared texture string release (vap413)
+
+- TileShaderProperty BB7DDF uses 011F6238/AA4060 for the owned string,
+  the same release as 4037D0 -> Set(0,0) -> 403882 -> 401030.
+  Keep the inline destructor in BSShader but use the BSCore operation
+  instead of introducing a separate TexturePool_bb7d allocator.
+- Unit 209 rebuilt; fresh input matched and all external definitions
+  retained. /Od and /O2 menu_strings and string_format passed.
+  CRT 10,926/6,925/4,001 and 215 descriptors verified. BSShader 106
+  objects; all 255 combinations duplicate-free. All 128 shader subsets
+  lost only those two names. Eight 4,963 -> 4,961; 8+16 4,822 -> 4,820;
+  Gamebryo 16 0/0. Strict Win32 vs vap412: 105,361 -> 105,359 (-2),
+  mentions 131,364 -> 131,362, no additions or duplicates. Startup
+  236 in 5,396 sections, unchanged. Still LNK1120. Next: texture set.
+  Link log SHA256: 9b9ce7712861ced7aaf1df50f2a322603d96450108ce40f5230c9441132c095d.
