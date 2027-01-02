@@ -19633,3 +19633,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   (C503D0, 010C23FC). B00A00 takes no parameters; B00A80 consumes
   the task-group output slot. Check C504E0 teardown and B00C20 together.
   Link log SHA256: 848f0486b5dd2ec66701645800ebb2f9ddd2adbcc49cd0c18ff3b89e009a327e.
+
+### 2027-01-02: Win32 master particle scene owner (vap403)
+
+- FA2400 / FD8E50 own 011DED58. 86E004 constructs C503D0 (0xB8);
+  the root retains slot 5, 45A190 borrows and 86C92E clears the same
+  pointer. C504E0 frees the child map, deletes the idle task group,
+  frees its separate holder, then runs NiNode cleanup. FBBD80 / FBC820
+  register two distinct NiNode-derived descriptors.
+- C509F0 uses exact type equality, +C4 ID and +A8 count. C50C30
+  clears by ID; C50DD0 / C50EA0 clear only the owned out parameter.
+  C514C0 clones node members, not the map/group. 84D196 calls C50930
+  then C5DEA0 on each live master; this is not a portal destructor.
+- Rebuilt 11 units, verified all 16 fresh generated inputs, vtable
+  slots 0/2/18/24/55-63 and no stranded consumers. CRT 10,926/6,925/
+  4,001; 215 typed descriptors. Sky and screen roots /Od and /O2 pass.
+  Particle fixture /Od and /O2 with the actual link's allocator, native
+  task pool, child arrays and pointer methods: exact-type gate, ID 19
+  growth, clone separation, holes, reset byte and releases pass. Synthetic
+  surrounding scene and parent copy; not a rendered frame.
+- Strict Win32 105,544 -> 105,504 unresolved (-40), 131,572 -> 131,531
+  mentions, no new names, increases or duplicates. Six-step startup
+  246 -> 240 (5,349 -> 5,355 visited). No changed module inputs;
+  independent Gamebryo 16 still 0/0; eight and 8+16 still 4,963/4,822.
+  Still LNK1120. Next: 86FD4A/5C -> C50610 and 5780E0 -> C505C0.
+  Link log SHA256: d16c0462bd09be149a5745d18479e716458ace901a551e69ba9a8b18cac715d8.

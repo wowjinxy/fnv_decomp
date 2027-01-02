@@ -1,0 +1,179 @@
+"""Exercise the PC manager with native NiNode children, allocator and Win32 tasklets."""
+from build_x64 import ROOT
+from test_x86_actor_stop import method, source
+from test_x86_pair_map import check
+from x86_media_access import GLOBALS
+from x86_sky_roots import MAIN
+
+
+def run():
+    native = (ROOT / 'tools/x64/fnv_native_node.inl').read_text()
+    body = (ROOT / 'tools/x64/fnv_win32_particle_manager.inl').read_text()
+    header = (ROOT / 'tools/x64/fnv_win32_particle_manager.h').read_text()
+    main = source(MAIN)
+    lock = source('tools/x64/fnv_native_actor_messages.inl')
+    slot = 'NiPointer<NiNode> g_011ded58(0);'
+    assert source(GLOBALS).count(slot) == 1
+    shutdown = source('tools/x64/fnv_native_main.inl')
+    clear = '    g_011ded58 = nullptr;'
+    assert shutdown.index('    g_011deda4 = nullptr;') < shutdown.index(clear) < shutdown.index('    g_011deb00 = nullptr;')
+    assert 'DAT_011ded58' not in main
+    assert 'Main_GetMasterParticleSystemManager()->ClearAllParticles();' in source(
+        'src/fallout/misc/saveload/bgssaveloadglobaldata.cpp')
+    getter = method(source('src/staging/blk_00440000_od.cpp'),
+                    'BSParticleSystemManager* __cdecl Main_GetMasterParticleSystemManager()')
+    attach = '    p->AddObjectAt(5, g_011ded58.m_pObject);'
+    create = main[main.index('    g_011ded58 = new'):main.index(attach) + len(attach)]
+    # Supply only the unrelated scene surface; execute production child array
+    # growth, attachment, virtual wrappers, smart pointers and group lifecycle.
+    check('particle_manager', '\n'.join([
+        PRELUDE, native[native.index('template<> ChildArrayBase::NiTArray'):native.index('NiObject* NiNode_CreateObject')],
+        native[native.index('NiNode::~NiNode()'):native.index('#if defined(_M_IX86)')],
+        '#include "fnv_win32_node_children.inl"',
+        header[header.index('class BSWin32TaskletGroupData;'):],
+        body[body.index('#include "fnv_native_tasklets.h"'):], slot, getter,
+        'void stop() {', clear, '}',
+        next(l for l in main.splitlines() if 'constexpr char str_01082c28' in l),
+        'void start(NiNode* p) {', create, '}', TEST,
+    ]), headers=['include/' + name + '.h' for name in (
+        'NiPointer', 'MemoryManager', 'BSWin32TaskletData', 'LockPrimitive')],
+        companions=[source('src/bssystem/console/bsconsoletaskletmanager.cpp') + '\n' +
+                    '\n'.join(line for line in lock.splitlines() if line.startswith('LockPrimitive::'))],
+        native_allocator=True)
+
+
+PRELUDE = r'''
+#include <cassert>
+#include <cstring>
+#include <intrin.h>
+#include "fnv_native_allocator.h"
+#include "fnv_native_nirefobject.inl"
+#include "NiRTTI.h"
+NiRTTI::NiRTTI(const char* n, const NiRTTI* p) : m_pcName(n), m_pkBaseRTTI(p) {}
+#define FNV64_NIPOINTER_INLINE_BODIES
+#include "fnv_win32_portal_children.h"
+using ChildPointer = NiPointer<NiAVObject>;
+using ChildArrayBase = NiTArray<ChildPointer, NiTNewInterface<ChildPointer>>;
+using NiFixedString = const char*;
+class NiViewerStringsArray {};
+class CloningProcess {};
+class NiNode;
+class NiObject : public NiRefObject {};
+class NiAVObject : public NiObject {
+public:
+    virtual const NiRTTI* GetRTTI() const { return nullptr; }
+    NiNode* m_pkParent = nullptr;
+    const char* name = nullptr;
+    unsigned char pad[0x9c-16]{};
+};
+static unsigned copies, viewers;
+class NiNode : public NiAVObject {
+public:
+    static const NiRTTI ms_kRTTI;
+    NiNode(unsigned short = 0);
+    ~NiNode() override;
+    void SetName(const char* s) { name=s; }
+    virtual NiObject* MakeClone(CloningProcess&) { assert(false); return nullptr; }
+    virtual void GetViewerStrings(NiViewerStringsArray*) { ++viewers; }
+    void CopyMemberData(NiNode* target, CloningProcess&) {
+        assert(this != target);
+        ++copies;
+        target->SetName(name);
+        target->ReplaceNthObject(0, m_kChildren.m_pBase[0].m_pObject);
+    }
+    virtual void AttachChildInAvailableSlot(NiAVObject*, bool);
+    virtual void AddObjectAt(unsigned, NiAVObject*);
+    virtual void RemoveObject2(NiAVObject*, NiAVObject**);
+    virtual void RemoveObject(NiAVObject*);
+    virtual void RemoveNthObject2(unsigned, NiAVObject**);
+    virtual void RemoveNthObject(unsigned);
+    virtual void ReplaceNthObject2(unsigned, NiAVObject*, NiAVObject**);
+    virtual void ReplaceNthObject(unsigned, NiAVObject*);
+    NiTObjectArray<ChildPointer> m_kChildren;
+};
+const NiRTTI NiNode::ms_kRTTI("NiNode", nullptr);
+'''
+
+TEST = r'''
+struct Master : MasterParticleFields {
+    const NiRTTI* type = &masterParticleSystemType;
+    explicit Master(unsigned index) { id=index; size=0; }
+    const NiRTTI* GetRTTI() const override { return type; }
+};
+int main() {
+    assert(!Main_GetMasterParticleSystemManager());
+    {
+        NiNode root(0);
+        start(&root);
+        auto* mgr = Main_GetMasterParticleSystemManager();
+        NiNode* node = mgr;
+        assert(node && node->GetRefCount()==2 && root.m_kChildren.m_pBase[5].m_pObject==node);
+        assert(node->GetRTTI()==&BSParticleSystemManager::ms_kRTTI);
+        assert(!std::strcmp(node->name,"Master Particle Systems"));
+        node->GetViewerStrings(nullptr);
+        assert(viewers==1 && mgr->capacity==10);
+        for (unsigned i=0;i<10;++i) assert(mgr->childIndices[i]==~0u);
+        auto* group = *mgr->group;
+        assert(group && GetTaskletManager().OpenTaskletGroup(group));
+        assert(GetTaskletManager().CloseTaskletGroup(group));
+        GetTaskletManager().WaitForCompletion(group);
+        NiRTTI derived("derived", &masterParticleSystemType);
+        NiPointer<Master> a(new Master(1)), b(new Master(19)), c(new Master(1));
+        Master* first = a.m_pObject;
+        Master* second = b.m_pObject;
+        Master* other = c.m_pObject;
+        other->type = &derived;
+        mgr->AddMasterParticleSystem(nullptr);
+        mgr->AddMasterParticleSystem(other);
+        other->type = &masterParticleSystemType;
+        other->id = ~0u;
+        mgr->AddMasterParticleSystem(other);
+        assert(!mgr->m_kChildren.m_usSize);
+        other->id = 1;
+        mgr->AddMasterParticleSystem(first);
+        mgr->AddMasterParticleSystem(other);
+        assert(first->GetRefCount()==2 && other->GetRefCount()==1);
+        mgr->AddMasterParticleSystem(second);
+        assert(mgr->capacity==30 && mgr->childIndices[1]==0 && mgr->childIndices[19]==1);
+        assert(mgr->childIndices[18]==~0u && mgr->childIndices[29]==~0u);
+        CloningProcess proc;
+        auto* clone = static_cast<BSParticleSystemManager*>(node->MakeClone(proc));
+        assert(copies==1 && clone->name==node->name && !clone->m_kChildren.m_usSize);
+        assert(clone->group!=mgr->group && *clone->group!=group && *clone->group);
+        assert(clone->childIndices!=mgr->childIndices && clone->capacity==10);
+        delete clone;
+        assert(*mgr->group==group && first->GetRefCount()==2);
+        ChildPointer result(other);
+        node->RemoveNthObject2(0,&result.m_pObject);
+        assert(!result.m_pObject && other->GetRefCount()==1);
+        result = other;
+        node->ReplaceNthObject2(0,other,&result.m_pObject);
+        assert(!result.m_pObject && other->GetRefCount()==1 && first->m_pkParent==node);
+        node->RemoveObject2(first,&result.m_pObject);
+        assert(!first->m_pkParent && result.m_pObject==first && first->GetRefCount()==2);
+        assert(mgr->childIndices[1]==~0u && mgr->FindChildIndex(second)==~0u);
+        unsigned char system[0xda]{}, untouched[0xda]{};
+        unsigned char* systems[] = {nullptr,system,untouched};
+        second->systems=systems;
+        second->size=2;
+        system[0xd7]=45;
+        system[0xd9]=82;
+        mgr->ClearAllParticles();
+        assert(system[0xd7]==45 && system[0xd8]==1 && system[0xd9]==82 && !untouched[0xd8]);
+        mgr->AddMasterParticleSystem(other);
+        assert(mgr->childIndices[1]==0 && mgr->FindChildIndex(second)==1);
+        node->RemoveObject(other);
+        assert(other->GetRefCount()==1 && mgr->childIndices[1]==~0u);
+        stop();
+        stop();
+        assert(!Main_GetMasterParticleSystemManager() && node->GetRefCount()==1);
+        root.RemoveObject(node);
+        assert(second->GetRefCount()==1 && !second->m_pkParent);
+    }
+    assert(!NiRefObject::ms_lObjectCount);
+}
+'''
+
+
+if __name__ == '__main__':
+    run()

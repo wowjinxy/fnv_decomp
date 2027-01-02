@@ -7,6 +7,8 @@ from x86_doors import block, edit
 # PC destination, type, base type, optional recovered global name.
 OWNERS = {
     'global_object_initializers': (
+        ('01203110', 'BSParticleSystemManager', 'NiNode', None),
+        ('0120436c', 'BSMasterParticleSystem', 'NiNode', None),
         ('011d5bf8', 'BSFaceGenNiNode', 'NiNode', None),
         ('01202de8', 'BSValueNode', 'BSNiNode', None),
         ('01204390', 'BSPSysSimpleColorModifier', 'NiPSysModifier', None),
