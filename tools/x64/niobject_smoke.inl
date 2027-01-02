@@ -50,6 +50,7 @@ namespace fnv_scene { DefaultProperty alpha; }
 #include "ni_process_smoke.inl"
 #include "ni_face_node_smoke.inl"
 #include "ni_scene_clone_smoke.inl"
+#include "ni_shader_texture_set_smoke.inl"
 
 namespace {
 static_assert(sizeof(NiRefObject) == 8 && offsetof(NiRefObject, m_uiRefCount) == 4);
@@ -1132,6 +1133,7 @@ void checkNiObject()
     std::puts("Win32 math: shared point table, matrix products, rotations and binary streams passed");
     std::puts("Win32 NiMemObject: early allocation, raw storage, constructor failure and array deletion passed");
     checkSceneHandles();
+    checkShaderTextureSet();
     checkSequenceStreamHelper();
     checkTextKeys();
     checkLights();

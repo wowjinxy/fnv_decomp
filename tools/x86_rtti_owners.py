@@ -187,6 +187,8 @@ OWNERS = {
         ('011f4a04', 'NiDefaultAVObjectPalette', 'NiAVObjectPalette', 'NiDefaultAVObjectPalette_ms_RTTI'),
         ('011f5f34', 'NiFogProperty', 'NiProperty', None),
         ('012007e0', 'BSFogProperty', 'NiFogProperty', 'BSFogProperty_ms_RTTI'),
+        ('01200444', 'BSTextureSet', 'NiObject', None),
+        ('0120044c', 'BSShaderTextureSet', 'BSTextureSet', 'BSShaderTextureSet_ms_RTTI'),
         ('011f4a38', 'NiStringExtraData', 'NiExtraData', None),
         ('011f4a80', 'NiExtraData', 'NiObject', None),
         ('011f4a90', 'NiPixelData', 'NiObject', 'NiPixelData_ms_RTTI'),

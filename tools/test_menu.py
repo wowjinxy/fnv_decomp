@@ -309,6 +309,13 @@ def run(build, out, *, niobject=None):
         # Use the game implementations without pulling the entire renderer
         # into this executable. Archive-level links still use every member.
         shader = sources / 'src/bsshader/bsshaderproperty.cpp'
+        # Instantiate the actual NiTexture pointer operations without
+        # pulling the water renderer into the stream round-trip fixture.
+        water = source('src/bsshader/watershader.cpp')
+        (out / 'texture_refcount_bodies.inl').write_text('\n'.join((
+            definition(water, 'inline void NiTexture::IncRefCount()'),
+            definition(water, 'inline void NiTexture::DecRefCount()'),
+        )), encoding='latin1')
         body = shader.read_text(encoding='latin1')
         rtti = [line for line in body.splitlines() if line.startswith((
             'const NiRTTI BSShaderProperty::ms_RTTI(', 'const NiRTTI* NiShadeProperty::GetRTTI()',

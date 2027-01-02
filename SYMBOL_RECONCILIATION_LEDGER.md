@@ -19860,3 +19860,34 @@ the topic-info, topic and quest field reads on DialogueItem.
   mentions 131,364 -> 131,362, no additions or duplicates. Startup
   236 in 5,396 sections, unchanged. Still LNK1120. Next: texture set.
   Link log SHA256: 9b9ce7712861ced7aaf1df50f2a322603d96450108ce40f5230c9441132c095d.
+
+### 2027-01-02: Win32 shader texture set factory (vap414)
+
+- B4F257 registers BA8A00. The new factory returns NiObject*, allocates
+  38h via NiMemObject and tests for null before construction. 51D0D0,
+  51D190 and 51D1C0 construct and release six 8-byte BSStringT fields
+  from +8. Native RTTI chain FBA170/FBA190: NiObject -> BSTextureSet ->
+  BSShaderTextureSet. Preserve C9A420 returning false even for self.
+- Compared tables 0102C0EC, 0102C04C, 01033C7C to emitted COFF slots
+  2, 19-23 and 35-37. Inherit NiObject stream operations except shader
+  load/save. Keep both BGSTextureSet variants concrete. 592E70/592F30/
+  593030 act on the secondary base; the form maps [0,1,3,4,5,2] and
+  ignores out-of-range setters. NIF strings remain in shader order.
+  Retired local placeholder constructors, destructors and thunks only
+  at the corresponding sites. No external users lost across 3,020 objects.
+- Twelve units compiled; 20 fresh inputs matched. Verified CRT 10,926/
+  6,925/4,001 and 217 descriptors. Default and /O2 compiled NiObject/menu
+  tests registered the actual archive factory, saved and reloaded a NIF
+  in memory, checked distinct strings, null slot, RTTI and final cleanup.
+  The manager records texture requests; no asset loading or rendering.
+  /Od and /O2 texture_form tests covered six paths, invalid unsigned
+  indices and neighboring fields with the production accessors.
+- Rebuilt BSShader (106) and BSMenu (30). No duplicates in 255 subsets;
+  128 shader subsets lost four names. 64 now require NiObject::ms_RTTI;
+  adding the NiObject provider resolved this in all 64. Gamebryo 16 0/0.
+  Eight 4,961 -> 4,957; 8+16 4,820 -> 4,816. No additions to either.
+- Strict Win32 vs vap413: 105,359 -> 105,341 (-18), mentions 131,362 ->
+  131,332; startup 236 -> 235 (5,396 sections), no additions, no
+  duplicates. Still LNK1120. Next: TileShaderProperty and controller
+  factories in the same shader registration sequence.
+  Link log SHA256: 87d5bc3c633bb46ef9145bc58101d75d44e5c612a3a2203bda82009cf219dc83.
