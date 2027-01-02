@@ -86,6 +86,9 @@ void checkSwitchTraversal()
         void UpdateWorldData(NiUpdateData& data) override { trace.record('W', data); }
     } node;
     struct Controller : NiTimeController {
+#ifdef FNV_WIN32_TIME_CONTROLLER_IO
+        bool TargetIsRequiredType() const override { std::abort(); }
+#endif
         Switch* node;
         int next = -1;
         void Update(NiUpdateData& data) override {

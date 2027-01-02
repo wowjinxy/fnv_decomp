@@ -52,9 +52,17 @@ def scene_lock(text, path):
         text = edit(text, 'if (--DAT_011f42a4 == 0)\n        DAT_011f42a0 = 0;', UNLOCK)
         text = edit(text, 'if (--DAT_011f42a4 == 0)\n                DAT_011f42a0 = (unsigned int)shader;', UNLOCK)
     elif path == CLONE:
+        # Other units use these helpers too. Emit them independently of
+        # the removed property's private casts, even with /Zc:inline.
+        text = edit(text, '__forceinline NP::~NP()', 'NP::~NP()')
+        # A5AAC0 and A5B230 are the same property-list operation. The
+        # private AnimIdle / RefObjB versions do not describe its types.
+        text = block(text, 'template <> NiPointer<AnimIdle>&\nNiPointer<AnimIdle>::operator=',
+                     'extern int DAT_0101dce4;',
+                     'template NiPointer<AnimIdle>& NiPointer<AnimIdle>::operator=(AnimIdle*);\n\n')
         text = '#include <new>\n' + block(
-            text, 'struct FUN_00a5abe0_lock\n', 'class RefObjB\n',
-            '#include "fnv_win32_clone_properties.inl"\n\n')
+            text, 'struct FUN_00a5abe0_lock\n', 'struct FUN_00a5b790_cls\n',
+            '#include "fnv_win32_clone_properties.inl"\n#include "fnv_win32_remove_property.inl"\n\n')
     elif path == 'src/fallout_shared/havok/teshavokutilities.cpp':
         return block(text, 'class Target62B\n', 'struct BGSAcousticSpace;\n',
                      '#include "fnv_win32_assign_collision.inl"\n\n')

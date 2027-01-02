@@ -19819,3 +19819,28 @@ the topic-info, topic and quest field reads on DialogueItem.
   duplicates. Still LNK1120; not a launch test. Next: scene property
   removal for the navigation renderer and shaders.
   Link log SHA256: a91fbffd413e2b5a7ae44827fcce8f103fb4847a4f62533f79bd365c58d6b984.
+
+### 2027-01-02: Win32 scene property removal (vap412)
+
+- A5B230 is the sole direct PC caller of A5AAC0. It supplies an empty
+  smart pointer and immediately releases the result. Use the live list
+  at +24, signed upper bound 7, temporary hold over virtual GetType
+  (+8C), and first matching identity from the current head (57C5D0 ->
+  57C6A0). Unlink and free the link before releasing the final hold.
+  Keep other receiver types separate. This supplies the shared method
+  for geometry, shader and scene callers; it does not construct NavMeshRender.
+- The first probe lost four unrelated helper definitions formerly
+  emitted by the private placeholder code. Explicitly emit the existing
+  AnimIdle pointer assignment and NP destructor; all four are back.
+  One rebuilt unit, two regenerated inputs matched, no stranded users.
+  CRT 10,926/6,925/4,001 and 215 descriptors passed. No archive members
+  changed; Gamebryo 16 0/0; eight and 8+16 4,963/4,822, no duplicates.
+- Updated the menu fixtures for the current time-controller slots and
+  included the production geometry and property-state destructors.
+  Compiled NiObject/menu suite passed default and /O2 including null,
+  duplicate type, missing type, head/middle/tail, reentrant insertion,
+  and destruction observing the final count. Not a rendering test.
+- Strict Win32 vs vap411: 105,364 -> 105,361 (-3), mentions 131,371 ->
+  131,364, no additions or duplicates. Same 236 startup stops in 5,396
+  sections. Still LNK1120. Next: BSShaderTextureSet stream factory.
+  Link log SHA256: 9860ca28db49206414b2e8057fb973c0622d91b25229fea96ef9b912b06fac08.

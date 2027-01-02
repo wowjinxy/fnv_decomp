@@ -23,8 +23,12 @@ void NiTimeController::Unk_28() { std::abort(); }
 void NiTimeController::Unk_2B() { std::abort(); }
 #endif
 float NiTimeController::ComputeScaledTime(float) { std::abort(); }
+#ifdef FNV_WIN32_TIME_CONTROLLER_IO
+void NiTimeController::OnPreDisplay() { std::abort(); }
+#else
 void NiTimeController::Unk_2A() { std::abort(); }
 void NiTimeController::Unk_2C() { std::abort(); }
+#endif
 
 namespace {
 static_assert(offsetof(NiObjectNET, m_spControllers) == 0xc);
@@ -65,6 +69,9 @@ struct TracedTimeController final : NiTimeController {
     char event;
     bool unlinkNext = false;
     TracedTimeController(ControllerTrace& t, char id) : trace(t), event(id) {}
+#ifdef FNV_WIN32_TIME_CONTROLLER_IO
+    bool TargetIsRequiredType() const override { std::abort(); }
+#endif
     void Update(NiUpdateData& data) override
     {
         trace.record(event, data);

@@ -3,6 +3,7 @@
 #include "ni_collision_fixture.inl"
 #include "fnv_win32_assign_collision.inl"
 #include "fnv_win32_clone_properties.inl"
+#include "fnv_win32_remove_property.inl"
 RecursiveSpinLock g_scenePropertyLock;
 void RecursiveSpinLock::Lock(const char* name)
 {
@@ -32,9 +33,78 @@ struct CollisionProbe final : NiCollisionObject {
 };
 }
 
+static void checkRemoveProperty()
+{
+    struct Probe final : NiProperty {
+        NiAVObject* owner;
+        mutable unsigned calls = 0;
+        mutable bool prepend = false;
+        bool* released = nullptr;
+        explicit Probe(NiAVObject* scene) : owner(scene) {}
+        enum NiProperty::Type GetType() const override {
+            assert(GetRefCount() >= 2); // list + temporary, even with no outside hold
+            ++calls;
+            if (prepend) {
+                prepend = false;
+                AddPropertyLink(*owner, *const_cast<Probe*>(this));
+            }
+            return SHADE;
+        }
+        ~Probe() override {
+            if (released) {
+                auto& list = owner->m_kPropertyList;
+                assert(!list.m_pkHead && !list.m_pkTail && !list.m_kItemCount.m_uiCount);
+                *released = true;
+            }
+        }
+    };
+
+    NiPointer<NiAVObject> scene(new NiAVObject);
+    auto& list = scene->m_kPropertyList;
+    NiPointer<Probe> older(new Probe(scene.m_pObject)), newer(new Probe(scene.m_pObject));
+    NiPointer<NiAlphaProperty> alpha(new NiAlphaProperty);
+    scene->RemoveProperty(NiProperty::SHADE);
+    AddPropertyLink(*scene.m_pObject, *older.m_pObject);
+    AddPropertyLink(*scene.m_pObject, *newer.m_pObject);
+    AddPropertyLink(*scene.m_pObject, *alpha.m_pObject);
+    scene->RemoveProperty(NiProperty::COUNT);
+    assert(!newer->calls && !older->calls);
+    scene->RemoveProperty(NiProperty::FOG);
+    assert(!newer->calls && !older->calls);
+    scene->RemoveProperty(NiProperty::SHADE);
+    assert(newer->calls == 1 && !older->calls && newer->GetRefCount() == 1);
+    assert(list.m_kItemCount.m_uiCount == 2 && list.m_pkHead->m_pkNext == list.m_pkTail);
+    assert(list.m_pkTail->m_pkPrev == list.m_pkHead && list.m_pkTail->m_element.m_pObject == older.m_pObject);
+    list.m_pkHead->m_element = nullptr;
+    scene->RemoveProperty(NiProperty::SHADE);
+    assert(older->calls == 1 && older->GetRefCount() == 1);
+    assert(list.m_pkHead == list.m_pkTail && !list.m_pkTail->m_pkNext && list.m_kItemCount.m_uiCount == 1);
+    list.m_pkHead->m_element = alpha.m_pObject;
+    scene->RemoveProperty(NiProperty::MATERIAL);
+    assert(list.m_kItemCount.m_uiCount == 1 && alpha->GetRefCount() == 2);
+    AddPropertyLink(*scene.m_pObject, *older.m_pObject);
+    auto* before = list.m_pkHead;
+    older->prepend = true;
+    scene->RemoveProperty(NiProperty::SHADE);
+    assert(list.m_pkHead == before && !before->m_pkPrev && list.m_kItemCount.m_uiCount == 2);
+    scene->RemoveProperty(NiProperty::SHADE);
+    assert(!list.m_pkHead->m_pkPrev && list.m_pkHead == list.m_pkTail);
+    scene->RemoveProperty(NiProperty::ALPHA);
+    assert(!list.m_pkHead && !list.m_pkTail && !list.m_kItemCount.m_uiCount);
+    bool released = false;
+    auto* last = new Probe(scene.m_pObject);
+    last->released = &released;
+    AddPropertyLink(*scene.m_pObject, *last);
+    scene->RemoveProperty(NiProperty::SHADE);
+    assert(released);
+    std::puts("Win32 property removal: identity, list order, virtual reentry and release passed");
+}
+
 void checkCloneAttachments()
 {
     const auto live = NiRefObject::ms_lObjectCount;
+    checkRemoveProperty();
+    assert(live == NiRefObject::ms_lObjectCount);
     {
         NiPointer<NiAVObject> src(new NiAVObject), dest(new NiAVObject);
         NiPointer<NiAlphaProperty> alpha(new NiAlphaProperty);

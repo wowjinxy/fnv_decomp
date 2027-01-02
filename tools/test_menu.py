@@ -123,6 +123,7 @@ def run(build, out, *, niobject=None):
         # Keep the menu fixture independent of unrelated renderer units.
         from x86_ni_accumulator import FACTORY, STAGING
         image_space = source('src/bsshader/imagespacemanager.cpp')
+        ni_geometry = source(main + 'nimain/nigeometry.cpp')
         (out / 'ni_accumulator_bodies.inl').write_text('\n'.join((
             definition(image_space, 'inline void NiGeometryData::IncRefCount('),
             definition(image_space, 'inline void NiGeometryData::DecRefCount('),
@@ -134,6 +135,9 @@ def run(build, out, *, niobject=None):
             definition(source(main + 'nimain/niextradata.cpp'), 'void NiAccumulator::ClearCamera()'),
             definition(source(STAGING + '.cpp'), FACTORY),
             definition(source(main + 'nimain/nitribasedgeom.cpp'), 'NiGeometry::NiGeometry()'),
+            definition(ni_geometry, 'NiGeometry::~NiGeometry()'),
+            definition(ni_geometry, 'NiGeometry::PropertySlots::~PropertySlots()'),
+            definition(source(main + 'nimain/ninode.cpp'), 'void NiPropertyState::NiPropertyState_dtor()'),
         )), encoding='latin1')
         from x86_skin_partition import CTOR, LOAD
         (out / 'skin_stream_bodies.inl').write_text('\n'.join((
@@ -217,7 +221,7 @@ def run(build, out, *, niobject=None):
         (out / 'menu_light_bodies.inl').write_text(
             light.replace('../../../../include/', '')
             + '\n' + method(source(main + 'nimain/nitarray.inl'), 'void NiDynamicEffect::IncRevisionID()')
-            + '\n' + method(source(main + 'nimain/nigeometry.cpp'), 'void NiAVObject::CopyMembers_00a5ac90(')
+            + '\n' + method(ni_geometry, 'void NiAVObject::CopyMembers_00a5ac90(')
             + '\n' + method(source(main + 'nimain/nicollisionobject.cpp'), 'void NiCollisionObject::SetSceneObject(')
             + '\n' + method(source(main + 'nimain/ninode.cpp'), 'void NiNode::CopyMemberData(')
             + '\n' + '\n'.join(source(main + 'nimain/ni' + kind + 'light.cpp')

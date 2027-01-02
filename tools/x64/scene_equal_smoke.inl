@@ -14,6 +14,9 @@ struct ComparisonExtra final : NiExtraData {
 };
 
 struct ComparisonControl final : NiTimeController {
+#ifdef FNV_WIN32_TIME_CONTROLLER_IO
+    bool TargetIsRequiredType() const override { std::abort(); }
+#endif
     int id;
     mutable unsigned calls = 0;
     explicit ComparisonControl(int value) : id(value) {}
