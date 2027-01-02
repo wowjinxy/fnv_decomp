@@ -50,7 +50,8 @@ def run():
         'namespace fnv_00a89960 {',
         reset,
         '}',
-        cache[cache.index('struct FUN_00e940a0_Class {'):cache.index('struct FUN_00e94150_Node {')],
+        method(cache, 'struct FUN_00e940a0_Class {') + ';',
+        method(cache, 'void __thiscall FUN_00e940a0_Class::ReleaseGlobalSlot()'),
         method(geometry, 'NiPropertyState::NiPropertyState() throw()'),
         method(copy, 'NiPropertyState* __fastcall CopyScreenPropertyState('),
         method(node, 'void NiPropertyState::NiPropertyState_dtor()'),
@@ -88,7 +89,7 @@ struct NiProperty {
 static_assert(offsetof(NiProperty, m_uiRefCount) == 4);
 
 struct NiMaterialProperty : NiProperty {
-    int m_pvRendererData = 0;
+    void* m_pvRendererData = nullptr;
 };
 static NiMaterialProperty* observed;
 static unsigned char buffer[0x48];
@@ -183,12 +184,12 @@ int main() {
     cache.ReleaseGlobalSlot();
     assert(cache.m_00 == buffer && !releases);
     material.Set(&mat);
-    mat.m_pvRendererData = reinterpret_cast<int>(buffer);
+    mat.m_pvRendererData = buffer;
     cache.ReleaseGlobalSlot();
     cache.ReleaseGlobalSlot();
     assert(!cache.m_00 && releases == 1);
     cache.m_00 = &mat;
-    mat.m_pvRendererData = reinterpret_cast<int>(buffer);
+    mat.m_pvRendererData = buffer;
     cache.ReleaseGlobalSlot();
     assert(cache.m_00 == &mat && releases == 2);
     material.Set(nullptr);

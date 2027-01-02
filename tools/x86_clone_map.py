@@ -16,9 +16,6 @@ OBJECT = {
     CORE + 'niconsolerenderer/niconsolepersistentsrctexturerendererdata_od_variant_ob1_variant.cpp': (
         'CopyMembersStream((unsigned int)pkDest, (void*)kCloning);',
         'NiObject::CopyMemberData(pkDest, *reinterpret_cast<CloningProcess*>(kCloning));'),
-    MAIN + 'nimaterialproperty.cpp': (
-        'pThis->NiObject::CopyMembersStream(pThis, &kCloning);',
-        'pThis->NiObject::CopyMemberData(pThis, kCloning);'),
     MAIN + 'nistencilproperty_o2_variant.cpp': (
         '((NiObject*)this)->CopyMembersStream((NiObject*)this, (void*)&kCloning);',
         'NiObject::CopyMemberData(this, kCloning);'),

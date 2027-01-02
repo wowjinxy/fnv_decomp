@@ -141,11 +141,6 @@ def alpha_loader(text, path):
 // 00FB5BD0: 011F4A5C -> 011F4420, shared with the shader casts.
 const NiRTTI NiMaterialProperty::ms_RTTI("NiMaterialProperty", &NiProperty::ms_RTTI);
 '''
-    if path == MAIN + 'nimaterialproperty.cpp':
-        text = block(text, 'extern NiRTTI NiMaterialProperty_ms_RTTI;', 'char* __cdecl NiViewerStrings_', '')
-        return edit(text, 'NiMaterialProperty_ms_RTTI.m_pcName', 'NiMaterialProperty::ms_RTTI.m_pcName')
-    if path == 'src/bsshader/lighting30shaderproperty.cpp':
-        return block(text, 'struct GlobalObjectO2_00a7b610', 'void* __fastcall NiMaterialProperty_ctor(void*);', '')
     if path == 'src/bsshader/shadowscenelight.cpp':
         # 00B9FBA0 passes null data to 00A74480, not the legacy integer overload.
         return edit(text, 'new NiTriShape(0)', 'new NiTriShape(nullptr)')

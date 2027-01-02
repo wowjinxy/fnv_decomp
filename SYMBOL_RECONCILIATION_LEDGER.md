@@ -19586,3 +19586,29 @@ the topic-info, topic and quest field reads on DialogueItem.
   subsets duplicate-free; Gamebryo 16 independent 0/0. Still LNK1120.
   Next: 86E27B material, A75650 constructor and renderer cache lifetime.
   Link log SHA256: 3ad38ddbe13f9ad843d32d022e22db41d111da0dfc2b21e575ac86fb7acd2516.
+
+### 2027-01-02: Win32 menu material and stream factory (vap401)
+
+- Replaced the raw 0109D6C4 store with one A75650 constructor. A756D0
+  returns an unowned property; A759E0 retains the default. 86E29E adds
+  white emittance only to the menu instance. Verified index seed 1,
+  two black RGB triples, 4.0 shine, 1.0 alpha and float multiplier.
+- A75730 shares if there is no controller. A755F0 copies parent state
+  and material fields through +40, preserving new index, revision and
+  renderer slot. A75960 compares the external color pointer by identity.
+  Verified 0109D6C4 slots 0, 2, 18-24, 35 and 36 in the compiled object;
+  A756F0 invokes renderer slot 61 before base destruction when present.
+  The DX9 purge implementation is still a separate full-link dependency.
+- Rebuilt 27 units including all direct native material header users;
+  29 fresh generated inputs matched. /Od and /O2 factory failure,
+  scene state, clone, equality, viewer strings, pre-26 and 26+ payloads,
+  renderer callback (instrumented), screen root, controllers and texture
+  maps passed. CRT 10,926/6,925/4,001; 213 unique descriptors.
+- Strict Win32 105,560 -> 105,549 unresolved (-11); 131,589 -> 131,577
+  mentions, zero additions, increases or duplicates. Startup 251 -> 248
+  (5,345 -> 5,349 sections). BSShader and NiObject rebuilt; shader, 8,
+  8+16 drop one to 3,235/4,964/4,823. Probes request the typed material
+  constructor now supplied by 1455 in the full link. All 255 subsets
+  duplicate-free; independent Gamebryo 16 stays 0/0. Still LNK1120.
+  Next: E69960 -> E87A40 -> E94070 material cache release.
+  Link log SHA256: caa35286e1f29200859a056ace6795201f6e162e935bc2cd9e6b8bacb15bcbd5.

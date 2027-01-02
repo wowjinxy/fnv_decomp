@@ -1,5 +1,5 @@
-"""Win32 NiMaterialProperty registration and payload, without replacing its pending virtual table."""
-from x86_doors import edit
+"""Win32 NiMaterialProperty factory, registration, and native virtual methods."""
+from x86_doors import block, edit
 
 
 def material_start(s, path):
@@ -8,21 +8,28 @@ def material_start(s, path):
                  'NiObject* __cdecl NiMaterialProperty_CreateObject();')
         return edit(s, 'FUN_00a64900("NiMaterialProperty", NiMaterialProperty_CreateObject);',
                     'NiStream::RegisterObjectLoader("NiMaterialProperty", NiMaterialProperty_CreateObject);')
-    if path != 'src/bsshader/lighting30shaderproperty.cpp':
-        return s
+    if path == 'src/bsshader/lighting30shaderproperty.cpp':
+        # A756D0 returns the new property without taking a reference.
+        assert s.count('// @fnv ') == 3 and '0x00a75650' in s
+        return s[:s.index('#include "../../include/BSFadeNode.h"')] + '''#include "NiMaterialProperty.h"
 
-    # 00A89EF6 passes the factory at 00A756D0. The NiObject base starts at +0.
-    s = edit(s, 'void* __cdecl NiMaterialProperty_CreateObject()',
-             'NiObject* __cdecl NiMaterialProperty_CreateObject()')
-    s = edit(s, 'return NiMaterialProperty_ctor(p);',
-             'return static_cast<NiObject*>(NiMaterialProperty_ctor(p));')
-    # 00A75667 pushes 011AA070 for InterlockedIncrement, not exchange-add.
-    s = edit(s, 'extern long DAT_011aa070;\nextern float DAT_0101e570;',
-             'static volatile long materialIndex = 1;')
-    s = edit(s, 'p->m_38 = DAT_0101e570;', 'p->m_38 = 4.0f;')
-    s = edit(s, 'FnvWin32InterlockedIncrement(&DAT_011aa070)', 'FnvWin32InterlockedIncrement(&materialIndex)')
-    return edit(s, '// @fnv 0x00a75650', '''static_assert(sizeof(ObjectWithFloats) == 0x4C);
-static_assert(offsetof(ObjectWithFloats, m_18) == 0x18 && offsetof(ObjectWithFloats, m_38) == 0x38);
-static_assert(offsetof(ObjectWithFloats, m_44) == 0x44 && offsetof(ObjectWithFloats, m_48) == 0x48);
+// @fnv 0x00a756d0
+NiObject* __cdecl NiMaterialProperty_CreateObject()
+{
+    void* memory = NiMemObject::operator new(sizeof(NiMaterialProperty));
+    return memory ? new (memory) NiMaterialProperty : nullptr;
+}
+'''
+    return s
 
-// @fnv 0x00a75650''')
+
+def material_lifecycle(s, path):
+    if path == 'src/fallout/misc/main.cpp':
+        s = block(s, 'struct FUN_00a75650 : NiMemObject', 'using ::NiUpdateData;', '')
+        s = edit(s, 'InputObject* p = (InputObject*)new FUN_00a75650();', 'auto* p = new ::NiMaterialProperty;')
+        return edit(s, 'reinterpret_cast<::NiMaterialProperty*>(p)->SetEmittance(DAT_011a9b7c);',
+                    'p->SetEmittance(DAT_011a9b7c);')
+    if path == 'src/staging/blk_00a60000_o2.cpp':
+        # A755F0 copies material members; it is not a culling-property call.
+        return block(s, 'struct FUN_00a755f0_Class : NiCullingProperty', 'struct FUN_00a72590_Class', '')
+    return s

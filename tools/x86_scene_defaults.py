@@ -240,11 +240,29 @@ NiStencilProperty::NiStencilProperty() : mode(0x4180), reference(0), mask(0xffff
         text = edit(text, 'extern NiShadeProperty* DAT_011f5ae8;\n', '')
         text = block(text, '    if (DAT_011f5ae8)', '\n}', '    fnv_scene::shade.Set(nullptr);')
     elif path == MATERIAL:
-        text = block(text, 'extern void* DAT_011f4a64;\n\nstruct Holder', '// @fnv 0x00a75a40', '')
-        text = edit(text, 'extern void* DAT_011f4a64;\n', owner('material'))
-        text = block(text, '    NiRefObject* pFadeNode = (NiRefObject*)(pMemory ?', '\n}',
-                     '    fnv_scene::material.Set(pMemory ? static_cast<NiMaterialProperty*>(NiMaterialProperty_ctor(pMemory)) : nullptr);')
-        text = block(text, '    if (DAT_011f4a64)\n', '\n}', '    fnv_scene::material.Set(nullptr);')
+        # All eight PC entry points move together; never discard another unit.
+        assert text.count('// @fnv ') == 8 and 'NiMaterialProperty__SDMInit' in text
+        return '''#include "NiMaterialProperty.h"
+#include "NiRenderer.h"
+#include "NiRTTI.h"
+#include "NiViewerStrings.h"
+#include "fnv_native_stream_bytes.h"
+#include "fnv_material_updates.inl"
+''' + owner('material') + '''#include "fnv_win32_material.inl"
+
+// @fnv 0x00a759e0
+void __cdecl NiMaterialProperty__SDMInit()
+{
+    void* memory = NiMemObject::operator new(sizeof(NiMaterialProperty));
+    fnv_scene::material.Set(memory ? new (memory) NiMaterialProperty : nullptr);
+}
+
+// @fnv 0x00a75a40
+void NiMaterialProperty__SDMShutdown()
+{
+    fnv_scene::material.Set(nullptr);
+}
+'''
     elif path == SDM:
         # 00A8A200 releases the blocks owned by the BSCore pointer allocator.
         # 00A8A240 is a second pool: same first-word links, no shared lock.

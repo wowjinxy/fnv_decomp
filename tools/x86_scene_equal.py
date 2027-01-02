@@ -56,10 +56,6 @@ def port_scene_equal(text, path):
     if unit == 'nialphaproperty.cpp':
         return edit(text, 'reinterpret_cast<EqBase*>(self)->NiSequenceStreamHelper_IsEqual(pkObject)',
                     'self->NiObjectNET::IsEqual(pkObject)')
-    if unit == 'nimaterialproperty.cpp':
-        text = edit(text, 'extern "C" void NiProperty_IsEqual();\n', '')
-        return edit(text, 'reinterpret_cast<bool(__thiscall*)(const NiProperty*, NiObject*)>(NiProperty_IsEqual)(pThis, apObject)',
-                    'pThis->NiObjectNET::IsEqual(apObject)')
     if unit in ('nivertexcolorproperty.cpp', 'nishadeproperty.cpp'):
         return edit(text, 'reinterpret_cast<PropertyRoutines*>(this)->IsEqual(pkObject)',
                     'reinterpret_cast<NiObjectNET*>(this)->NiObjectNET::IsEqual(pkObject)')
